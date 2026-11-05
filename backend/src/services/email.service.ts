@@ -353,7 +353,7 @@ export const sendPaymentLinkEmail = async (
     ${infoCard(infoRows)}
     ${ctaButton("💳 Pay Now — Complete APC", paymentUrl)}
     ${divider()}
-    <p style="margin:0;font-size:13px;color:#64748b;">This payment link is secure. If you did not expect this email, please contact us at <a href="mailto:support@scripthive.org" style="color:#2563eb;">support@scripthive.org</a>.</p>
+    <p style="margin:0;font-size:13px;color:#64748b;">This payment link is secure. If you did not expect this email, please contact us at <a href="mailto:info@scripthive.org" style="color:#2563eb;">info@scripthive.org</a>.</p>
   `;
   await sendMail({
     to: authorEmail,
