@@ -154,6 +154,38 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
           {error && <p className="rounded-lg bg-red-50 px-4 py-2 text-sm text-red-700">{error}</p>}
 
           <section className="space-y-4">
+            <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Author details</h3>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <label className="block text-sm font-medium text-gray-700">
+                Author name *
+                <input value={form.authorName} onChange={set("authorName")} required
+                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
+              </label>
+              <label className="block text-sm font-medium text-gray-700">
+                Author email *
+                <input type="email" value={form.authorEmail} onChange={set("authorEmail")} required
+                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
+                <span className="mt-1 block text-xs font-normal text-gray-400">Confirmation email is sent to this address.</span>
+              </label>
+              <label className="block text-sm font-medium text-gray-700">
+                Phone
+                <input value={form.authorPhone} onChange={set("authorPhone")}
+                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm" />
+              </label>
+              <label className="block text-sm font-medium text-gray-700">
+                Co-authors
+                <input value={form.coAuthors} onChange={set("coAuthors")} placeholder="Name1; Name2"
+                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm" />
+              </label>
+            </div>
+            <label className="block text-sm font-medium text-gray-700">
+              Affiliation
+              <textarea value={form.affiliations} onChange={set("affiliations")} rows={2}
+                className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
+            </label>
+          </section>
+
+          <section className="space-y-4 border-t border-gray-100 pt-4">
             <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Manuscript</h3>
             <label className="block text-sm font-medium text-gray-700">
               Journal *
@@ -219,36 +251,6 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
             </div>
           </section>
 
-          <section className="space-y-4 border-t border-gray-100 pt-4">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Author details</h3>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <label className="block text-sm font-medium text-gray-700">
-                Author name *
-                <input value={form.authorName} onChange={set("authorName")} required
-                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
-              </label>
-              <label className="block text-sm font-medium text-gray-700">
-                Author email *
-                <input type="email" value={form.authorEmail} onChange={set("authorEmail")} required
-                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
-              </label>
-              <label className="block text-sm font-medium text-gray-700">
-                Phone
-                <input value={form.authorPhone} onChange={set("authorPhone")}
-                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm" />
-              </label>
-              <label className="block text-sm font-medium text-gray-700">
-                Co-authors
-                <input value={form.coAuthors} onChange={set("coAuthors")} placeholder="Name1; Name2"
-                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm" />
-              </label>
-            </div>
-            <label className="block text-sm font-medium text-gray-700">
-              Affiliation
-              <textarea value={form.affiliations} onChange={set("affiliations")} rows={2}
-                className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
-            </label>
-          </section>
 
           {addonServices.length > 0 && (
             <section className="space-y-3 border-t border-gray-100 pt-4">
