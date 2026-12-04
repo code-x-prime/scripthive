@@ -7,7 +7,8 @@ import {
   Line, LineChart, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
-import { BookOpen, DollarSign, FileSpreadsheet, FileText, Hash, Loader2, Printer, Activity, Upload, Users, X, Download, Check, Pencil } from "lucide-react";
+import { BookOpen, DollarSign, FileSpreadsheet, FileText, Hash, Loader2, Printer, Activity, Upload, Users, X, Download, Check, Pencil, Mail } from "lucide-react";
+import { ResendMailDialog } from "@/components/admin/ResendMailDialog";
 import { reportsService, type ReportsPayload, type ActivityPayload, type UserActivitySummary, type AuditLogEntry } from "@/services/reports.service";
 import { apiFetch, apiJson } from "@/services/api";
 import type { Submission } from "@/types";
@@ -589,6 +590,7 @@ export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: Reports
   const [publishedDateFrom, setPublishedDateFrom] = useState("");
   const [publishedDateTo, setPublishedDateTo] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [resendFor, setResendFor] = useState<Submission | null>(null);
   const [editForm, setEditForm] = useState<{ title: string; authorName: string; coAuthors: string; abstract: string; keywords: string; pdfPublicPath: string; country: string; affiliations: string; pageStart: string; pageEnd: string; slug: string; }>({ title: "", authorName: "", coAuthors: "", abstract: "", keywords: "", pdfPublicPath: "", country: "", affiliations: "", pageStart: "", pageEnd: "", slug: "" });
   const joditConfig = useMemo(() => ({ height: 220, toolbarAdaptive: false, buttons: "bold,italic,underline,|,ul,ol,|,link,|,source", statusbar: false, showCharsCounter: false, showWordsCounter: false, showXPathInStatusbar: false }), []);
   const [saving, setSaving] = useState(false);
@@ -1077,6 +1079,10 @@ export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: Reports
                         className="inline-flex items-center gap-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-700 hover:bg-amber-100">
                         <Download size={12} /> Certificate
                       </a>
+                      <button type="button" onClick={() => setResendFor(art)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs text-violet-700 hover:bg-violet-100">
+                        <Mail size={12} /> Resend Mail
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -1175,6 +1181,7 @@ export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: Reports
           )}
         </div>
       )}
+      {resendFor && <ResendMailDialog article={resendFor} onClose={() => setResendFor(null)} />}
     </section>
   );
 };

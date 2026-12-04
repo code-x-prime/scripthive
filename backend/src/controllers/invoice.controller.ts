@@ -338,8 +338,8 @@ export const createManualInvoice = async (req: Request, res: Response): Promise<
   res.status(201).json(invoice);
 };
 
-export const downloadInvoicePdf = async (req: Request, res: Response): Promise<void> => {
-  const id = String(req.params.id);
+/** Invoice PDF looked up by invoice id or submission id; null when there is none. */
+export const buildInvoicePdf = async (id: string): Promise<{ pdf: Buffer; filename: string } | null> => {
   let invoice = await prisma.invoice.findUnique({
     where: { id },
     include: { submission: { include: { journal: true } } }
@@ -351,16 +351,13 @@ export const downloadInvoicePdf = async (req: Request, res: Response): Promise<v
       include: { submission: { include: { journal: true } } }
     });
   }
-  if (!invoice) {
-    res.status(404).json({ message: "Invoice not found" });
-    return;
-  }
+  if (!invoice) return null;
 
   const items = Array.isArray(invoice.items)
     ? (invoice.items as { description: string; amount: number }[])
     : [];
 
-  const pdfBuffer = await generateInvoicePdf({
+  const pdf = await generateInvoicePdf({
     invoiceId: invoice.id,
     submissionId: invoice.submissionId ?? "",
     customerName: invoice.customerName,
@@ -380,8 +377,18 @@ export const downloadInvoicePdf = async (req: Request, res: Response): Promise<v
     paperTitle: invoice.submission?.title
   });
 
-  const safeId = invoice.id.replace(/\//g, "-");
+  return { pdf, filename: `invoice-${invoice.id.replace(/\//g, "-")}.pdf` };
+};
+
+export const downloadInvoicePdf = async (req: Request, res: Response): Promise<void> => {
+  const id = String(req.params.id);
+  const built = await buildInvoicePdf(id);
+  if (!built) {
+    res.status(404).json({ message: "Invoice not found" });
+    return;
+  }
+
   res.setHeader("Content-Type", "application/pdf");
-  res.setHeader("Content-Disposition", `attachment; filename="invoice-${safeId}.pdf"`);
-  res.send(pdfBuffer);
+  res.setHeader("Content-Disposition", `attachment; filename="${built.filename}"`);
+  res.send(built.pdf);
 };

@@ -24,9 +24,12 @@ import {
 import { requireAuth, requirePermission } from "../middlewares/auth.middleware.js";
 import { upload, uploadProduction } from "../middlewares/upload.middleware.js";
 
+import { resendArticleMail } from "../controllers/resendMail.controller.js";
+
 export const submissionRouter = Router();
 
 submissionRouter.get("/published", requireAuth, requirePermission("submissions", "read"), listPublishedArticles);
+submissionRouter.post("/:id/resend-mail", requireAuth, requirePermission("submissions", "write"), resendArticleMail);
 submissionRouter.patch("/:id/published", requireAuth, requirePermission("submissions", "write"), updatePublishedArticle);
 submissionRouter.post("/", upload.single("manuscript"), createSubmission);
 submissionRouter.get("/track/:id", trackSubmission);

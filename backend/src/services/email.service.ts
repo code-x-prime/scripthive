@@ -534,3 +534,44 @@ export const sendArticlePublishedEmailToAllAuthors = async (
     });
   }
 };
+
+/* ── Admin resend: publication notice and/or documents ─────────────────────── */
+export const sendArticleDocumentsEmail = async (data: {
+  to: string;
+  authorName: string;
+  submissionId: string;
+  title: string;
+  journalName: string;
+  message: string;
+  published: boolean;
+  articleUrl?: string | undefined;
+  doiLink?: string | undefined;
+  paperUrl?: string | undefined;
+  attachments: { filename: string; content: Buffer; contentType: string }[];
+}): Promise<void> => {
+  const plainTitle = stripHtml(data.title);
+  const note = data.message.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br />");
+  const intro = data.published
+    ? `Your manuscript has been <strong>published</strong> in <strong>${data.journalName}</strong>. The details are below.`
+    : "Please find the details of your article below.";
+  const body = `
+    ${greeting(data.authorName)}
+    <p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.6;">${intro}</p>
+    ${note ? `<p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.6;">${note}</p>` : ""}
+    ${infoCard([
+      ["Submission ID", data.submissionId],
+      ["Manuscript", plainTitle],
+      ["Journal", data.journalName],
+      ...(data.doiLink ? [["DOI", `<a href="${data.doiLink}" style="color:#2563eb;">${data.doiLink}</a>`] as [string, string]] : []),
+      ...(data.attachments.length ? [["Attached", data.attachments.map((a) => a.filename).join(", ")] as [string, string]] : []),
+    ])}
+    ${data.articleUrl ? ctaButton("📖 View Published Article", data.articleUrl) : ""}
+    ${data.paperUrl ? ctaButton("⬇ Download Published Paper", data.paperUrl) : ""}
+  `;
+  await sendMail({
+    to: data.to,
+    subject: `Your Article — ${data.submissionId}`,
+    html: baseTemplate("Your Article", `Details for ${data.submissionId}.`, body),
+    ...(data.attachments.length ? { attachments: data.attachments } : {})
+  });
+};

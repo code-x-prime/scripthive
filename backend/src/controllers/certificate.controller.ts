@@ -2,13 +2,13 @@ import type { Request, Response } from "express";
 import { prisma } from "../config/prisma.js";
 import { generateCertificatePdf } from "../services/certificate.service.js";
 
-export const generateCertificateForSubmission = async (req: Request, res: Response): Promise<void> => {
-  const id = String(req.params.id);
+/** Certificate PDF (one page per author), or null when the submission does not exist. */
+export const buildCertificatePdf = async (id: string): Promise<Buffer | null> => {
   const sub = await prisma.submission.findUnique({
     where: { id },
     include: { journal: true, doiRecord: true }
   });
-  if (!sub) { res.status(404).json({ message: "Submission not found" }); return; }
+  if (!sub) return null;
 
   const vol = sub.volumeId ? await prisma.volume.findUnique({ where: { id: sub.volumeId } }) : null;
   const iss = sub.issueId ? await prisma.issue.findUnique({ where: { id: sub.issueId } }) : null;
@@ -38,7 +38,13 @@ export const generateCertificateForSubmission = async (req: Request, res: Respon
     certId: i === 0 ? baseCertId : `${baseCertId}-${i}`,
   }));
 
-  const pdf = await generateCertificatePdf(certDataList);
+  return generateCertificatePdf(certDataList);
+};
+
+export const generateCertificateForSubmission = async (req: Request, res: Response): Promise<void> => {
+  const id = String(req.params.id);
+  const pdf = await buildCertificatePdf(id);
+  if (!pdf) { res.status(404).json({ message: "Submission not found" }); return; }
 
   res.setHeader("Content-Type", "application/pdf");
   res.setHeader("Content-Disposition", `attachment; filename="certificate-${id}.pdf"`);
