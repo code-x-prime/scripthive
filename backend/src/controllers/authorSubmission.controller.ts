@@ -107,6 +107,11 @@ export const createAuthorSubmission = async (req: AuthorRequest, res: Response):
   const duplicateWindowMs = 10 * 60 * 1000;
   const duplicateKey = `${authorEmail}|${journalId}|${title.toLowerCase()}`;
 
+  // Read the upload now: uploadToR2 deletes the temp file, and the admin alert attaches it.
+  const manuscriptAttachment = req.file
+    ? { filename: req.file.originalname, content: fs.readFileSync(req.file.path), contentType: req.file.mimetype }
+    : null;
+
   const { created, duplicate } = await prisma.$transaction(async (tx) => {
     // Keep repeated clicks / retry storms from creating twin submissions.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${duplicateKey}))`;
@@ -184,7 +189,8 @@ export const createAuthorSubmission = async (req: AuthorRequest, res: Response):
           <tr><td style="padding:6px 12px;color:#555;">Submitted At</td><td style="padding:6px 12px;">${created.createdAt.toUTCString()}</td></tr>
         </table>
         <p style="margin-top:16px;color:#888;font-size:12px;">Replying to this email will go directly to the author.</p>
-      `
+      `,
+      ...(manuscriptAttachment ? { attachments: [manuscriptAttachment] } : {})
     });
   } catch (err) {
     logger.warn({ message: "Admin alert email failed", submissionId: created.id, err });

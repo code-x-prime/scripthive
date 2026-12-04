@@ -92,6 +92,11 @@ export const createSubmission = async (req: Request, res: Response): Promise<voi
   const duplicateWindowMs = 10 * 60 * 1000;
   const duplicateKey = normalizeTitle(title);
 
+  // Read the upload now: uploadToR2 deletes the temp file, and the admin alert attaches it.
+  const manuscriptAttachment = req.file
+    ? { filename: req.file.originalname, content: fs.readFileSync(req.file.path), contentType: req.file.mimetype }
+    : null;
+
   let result;
   try {
   result = await prisma.$transaction(async (tx) => {
@@ -174,18 +179,6 @@ export const createSubmission = async (req: Request, res: Response): Promise<voi
     logger.warn({ message: "Author confirmation email failed", submissionId: created.id, err });
   }
   try {
-    // Attach manuscript if it's a local file path (not R2/http URL)
-    let manuscriptAttachment: { filename: string; content: Buffer; contentType: string } | null = null;
-    if (created.manuscriptPath && !created.manuscriptPath.startsWith("http")) {
-      try {
-        const buf = fs.readFileSync(created.manuscriptPath);
-        manuscriptAttachment = {
-          filename: path.basename(created.manuscriptPath),
-          content: buf,
-          contentType: "application/pdf"
-        };
-      } catch { /* file missing — skip */ }
-    }
     await sendMail({
       to: env.ADMIN_EMAIL,
       subject: `New Paper Submission: ${created.id}`,
