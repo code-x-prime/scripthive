@@ -574,8 +574,10 @@ function ActivityTab({ activityData }: { activityData: ActivityPayload }) {
 }
 
 /* ── main page ───────────────────────────────────────────────────────────── */
-export const ReportsPage = () => {
-  const [activeTab, setActiveTab]   = useState<"analytics" | "activity" | "published">("analytics");
+type ReportsTab = "analytics" | "activity" | "published";
+
+export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: ReportsTab }) => {
+  const [activeTab, setActiveTab]   = useState<ReportsTab>(initialTab);
   const [data, setData]             = useState<ReportsPayload | null>(null);
   const [activityData, setActivityData] = useState<ActivityPayload | null>(null);
   const [loading, setLoading]       = useState(true);

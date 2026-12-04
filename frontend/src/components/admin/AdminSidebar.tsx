@@ -90,7 +90,10 @@ const NAV: NavSection[] = [
   },
   {
     section: "Reports",
-    items: [{ label: "Reports", icon: BarChart3, to: "/admin/reports", perm: "reports" }]
+    items: [
+      { label: "Reports", icon: BarChart3, to: "/admin/reports", perm: "reports" },
+      { label: "Published Articles", icon: BookMarked, to: "/admin/published-articles", perm: "reports" }
+    ]
   },
 ];
 

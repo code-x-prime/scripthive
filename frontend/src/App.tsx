@@ -246,7 +246,15 @@ const App = () => (
               path="reports"
               element={
                 <ProtectedRoute permission="reports:read">
-                  <ReportsPage />
+                  <ReportsPage key="reports" />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="published-articles"
+              element={
+                <ProtectedRoute permission="reports:read">
+                  <ReportsPage key="published" initialTab="published" />
                 </ProtectedRoute>
               }
             />
