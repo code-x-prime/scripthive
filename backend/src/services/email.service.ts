@@ -271,7 +271,7 @@ export const sendAcceptedEmail = async (
   infoRows.push(["Manuscript Title", title]);
   if (journalName) infoRows.push(["Journal", journalName]);
   infoRows.push(["Decision", "Accepted"]);
-  infoRows.push(["Next Step", "APC payment & production"]);
+  infoRows.push(["Next Step", "Production & publication"]);
 
   const body = `
     ${greeting(authorName)}
@@ -281,7 +281,7 @@ export const sendAcceptedEmail = async (
     </p>
     ${infoCard(infoRows)}
     <p style="margin:0 0 16px;font-size:14px;color:#374151;line-height:1.6;">
-      You will shortly receive instructions regarding the <strong>Article Processing Charge (APC)</strong> and the production process. Please complete the payment to proceed to publication.
+      Your <strong>Article Processing Charge (APC)</strong> payment has been received. Your manuscript now moves to production, and we will notify you once it is published.
     </p>
     ${divider()}
     <p style="margin:0;font-size:13px;color:#64748b;">Thank you for choosing ScriptHive Publication for your research.</p>
@@ -348,7 +348,7 @@ export const sendPaymentLinkEmail = async (
   const body = `
     ${greeting(authorName)}
     <p style="margin:0 0 20px;font-size:15px;color:#374151;line-height:1.6;">
-      Your manuscript has been accepted! Please complete your <strong>Article Processing Charge (APC)</strong> payment using the secure link below to proceed to publication.
+      Your manuscript has cleared editorial review. Please complete your <strong>Article Processing Charge (APC)</strong> payment using the secure link below. Your acceptance email will follow once the payment is received.
     </p>
     ${infoCard(infoRows)}
     ${ctaButton("💳 Pay Now — Complete APC", paymentUrl)}

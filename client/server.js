@@ -68,6 +68,8 @@ app.use(async (req, res, next) => {
 const upload = multer({ storage: multer.memoryStorage() });
 
 // Setup Nodemailer transporter using .env credentials
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'info@scripthive.org';
+
 const transporter = nodemailer.createTransport({
     host: process.env.SMTP_HOST,
     port: process.env.SMTP_PORT,
@@ -442,7 +444,7 @@ app.post('/submit-paper', submissionLimiter, (req, res) => {
             const mailOptionsAdmin = {
                 from: `"${author_name} (Paper Submit)" <${process.env.SUBMIT_SENDER_EMAIL || process.env.SENDER_EMAIL}>`,
                 replyTo: author_email,
-                to: 'info@scripthive.org',
+                to: ADMIN_EMAIL,
                 subject: `New Paper Submission: ${submissionId} | ${pickedJournalTitle}`,
                 html: _shBase2('New Manuscript Submitted — Admin Alert', `<div style="background:#fff3cd;border-left:4px solid #f59e0b;padding:12px 16px;margin-bottom:24px;font-size:13px;color:#92400e;font-weight:600;">New submission received · IP: <span style="font-family:monospace;">${ip}</span> · ${timestamp}</div>${_shRows2([['Submission ID',`<span style="font-family:monospace;color:#1d4ed8;font-weight:800;">${submissionId}</span>`],['Journal',pickedJournalTitle],['Paper Title',`<strong>${paper_title}</strong>`],['Authors',authorsList.join(', ')],['Email',`<a href="mailto:${author_email}" style="color:#1d4ed8;text-decoration:none;">${author_email}</a>`],['Phone',author_phone||'Not provided'],['Keywords',`<span style="font-family:monospace;font-size:12px;">${keywords}</span>`]])}<div style="margin-top:20px;"><div style="background:#0f172a;padding:10px 16px;font-size:11px;font-weight:800;color:#93c5fd;letter-spacing:1.5px;text-transform:uppercase;">Abstract</div><div style="border:1px solid #dde3ed;border-top:none;padding:16px;font-size:14px;color:#334155;line-height:1.7;text-align:justify;">${abstract.replace(/\n/g,'<br/>')}</div></div><div style="margin-top:16px;background:#f0fdf4;border-left:4px solid #22c55e;padding:12px 16px;font-size:13px;color:#166534;font-weight:600;">Manuscript file attached to this email</div>`),
                 attachments: [
@@ -578,7 +580,7 @@ app.post('/contact', contactLimiter, upload.single('attachment'), async (req, re
         const mailAdmin = {
             from: `"${name} via ScriptHive" <${process.env.SENDER_EMAIL}>`,
             replyTo: email,
-            to: 'info@scripthive.org',
+            to: ADMIN_EMAIL,
             subject: `New Query: ${subject} [${queryId}]`,
             html: _shBase('New Contact Inquiry', `<p style="font-size:15px;color:#0f172a;font-weight:700;margin:0 0 20px;">New contact query received via scripthive.org</p>${_shRows([['Query ID',`<span style="font-family:monospace;color:#1d4ed8;font-weight:800;">${queryId}</span>`],['Name',name],['Email',`<a href="mailto:${email}" style="color:#1d4ed8;text-decoration:none;">${email}</a>`],['Phone',phone||'—'],['Subject',subject]])}<div style="background:#f8fafc;border-left:4px solid #1d4ed8;padding:16px 20px;margin-top:8px;"><div style="font-size:11px;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;">Message</div><div style="font-size:14px;color:#334155;line-height:1.7;">${message.replace(/\n/g,'<br/>')}</div></div>`),
             ...(req.file ? { attachments: [{ filename: req.file.originalname, content: req.file.buffer, contentType: req.file.mimetype }] } : {})
@@ -715,7 +717,7 @@ app.post('/api/editorial-board/apply', (req, res) => {
             const mailOptionsAdmin = {
                 from: `"${name} (Editorial Apply)" <${process.env.EDITORIAL_SENDER_EMAIL || process.env.SENDER_EMAIL}>`,
                 replyTo: email,
-                to: 'info@scripthive.org',
+                to: ADMIN_EMAIL,
                 subject: `New Editorial Board Application – ${name} | ${pickedJournal}`,
                 html: _shBase3('New Editorial Board Application — Admin Alert', `<div style="background:#fff3cd;border-left:4px solid #f59e0b;padding:12px 16px;margin-bottom:24px;font-size:13px;color:#92400e;font-weight:600;">New application received · IP: <span style="font-family:monospace;">${ip}</span> · ${timestamp}</div>${_shRows3([['Application Ref',`<span style="font-family:monospace;color:#1d4ed8;font-weight:800;">${appId}</span>`],['Journal',pickedJournal],['Full Name',name],['Email',`<a href="mailto:${email}" style="color:#1d4ed8;text-decoration:none;">${email}</a>`],['Phone',phone],['Degree',degree],['Institution',institution],['Post',post]])}<div style="margin-top:16px;background:#f0fdf4;border-left:4px solid #22c55e;padding:12px 16px;font-size:13px;color:#166534;font-weight:600;">Resume &amp; photo files attached to this email</div>`),
                 attachments: [

@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../config/prisma.js";
 import { apcAmountForCurrency, loadApcRates } from "./apcSettings.service.js";
-import { sendPaymentLinkEmail } from "./email.service.js";
+import { sendAcceptedEmail, sendPaymentLinkEmail } from "./email.service.js";
 import { env } from "../config/env.js";
 
 /** Creates advance invoice immediately after submission (before accept/reject). */
@@ -55,6 +55,37 @@ export async function createAdvanceInvoice(submissionId: string): Promise<{ invo
   });
 
   return { invoiceId: invoice.id, total, currency };
+}
+
+/** Sends the acceptance email, only once the submission is both accepted and paid. */
+export async function sendAcceptanceIfPaid(submissionId: string): Promise<void> {
+  const sub = await prisma.submission.findUnique({ where: { id: submissionId }, include: { journal: true } });
+  if (!sub || sub.status !== "Accepted" || sub.paymentStatus !== "Paid") return;
+  await sendAcceptedEmail(sub.authorEmail, sub.authorName, sub.title, sub.id, sub.journal?.name);
+}
+
+/** On accept: unpaid authors get the payment link; already-paid authors get the acceptance. */
+export async function handleAcceptance(submissionId: string): Promise<void> {
+  const sub = await prisma.submission.findUnique({ where: { id: submissionId }, include: { journal: true } });
+  if (!sub) return;
+  if (sub.paymentStatus === "Paid") {
+    await sendAcceptanceIfPaid(submissionId);
+    return;
+  }
+  const existing = await prisma.invoice.findFirst({ where: { submissionId } });
+  if (!existing) {
+    await ensureDraftInvoiceForSubmission(submissionId); // creates the invoice and emails the link
+    return;
+  }
+  await sendPaymentLinkEmail(
+    sub.authorEmail,
+    sub.authorName,
+    sub.id,
+    `${env.FRONTEND_URL}/pay/${sub.id}`,
+    sub.journal?.name,
+    sub.journal?.issn,
+    sub.journal?.eIssn
+  );
 }
 
 /** Creates a Draft APC invoice when a submission is accepted, if none exists yet. */

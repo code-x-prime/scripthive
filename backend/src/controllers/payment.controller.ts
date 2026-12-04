@@ -9,7 +9,7 @@ import { getPublicPaymentConfig, resolvePaymentConfig } from "../services/paymen
 import { sendPaymentReceiptEmail } from "../services/email.service.js";
 import { loadApcRates } from "../services/apcSettings.service.js";
 import { generateInvoiceId, getFinancialYear } from "../utils/generateId.js";
-import { createAdvanceInvoice } from "../services/invoiceDraft.service.js";
+import { createAdvanceInvoice, sendAcceptanceIfPaid } from "../services/invoiceDraft.service.js";
 import Razorpay from "razorpay";
 
 const paidStatuses = new Set(["Paid", "paid", "PAID"]);
@@ -33,6 +33,9 @@ async function markInvoicePaid(
   paymentId: string,
   notes: string
 ) {
+  const before = await prisma.invoice.findUnique({ where: { id: invoice.id }, select: { status: true } });
+  const alreadyPaid = before?.status === "Paid";
+
   let finalInvoiceId = invoice.id;
   if (!invoice.id.startsWith("SH/")) {
     const now = new Date();
@@ -109,6 +112,9 @@ async function markInvoicePaid(
     issn,
     eIssn
   );
+  if (invoice.submissionId && !alreadyPaid) {
+    await sendAcceptanceIfPaid(invoice.submissionId).catch((e) => console.error("Failed to send acceptance email:", e));
+  }
 }
 
 export const getPaymentConfigController = async (_req: Request, res: Response): Promise<void> => {

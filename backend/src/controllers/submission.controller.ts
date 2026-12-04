@@ -4,9 +4,8 @@ import path from "node:path";
 import fs from "node:fs";
 import { prisma } from "../config/prisma.js";
 import { generateSubmissionId } from "../utils/generateId.js";
-import { ensureDraftInvoiceForSubmission } from "../services/invoiceDraft.service.js";
+import { handleAcceptance } from "../services/invoiceDraft.service.js";
 import {
-  sendAcceptedEmail,
   sendMail,
   sendRejectedEmail,
   sendSubmissionConfirmationEmail,
@@ -277,12 +276,7 @@ export const updateSubmissionStatus = async (req: Request, res: Response): Promi
       if (status === "UnderReview") {
         await sendUnderReviewEmail(row.authorEmail, row.authorName, row.title);
       } else if (status === "Accepted") {
-        await sendAcceptedEmail(row.authorEmail, row.authorName, row.title, row.id, (prev as unknown as {journal?: {name?: string}})?.journal?.name ?? undefined);
-        try {
-          await ensureDraftInvoiceForSubmission(id);
-        } catch (err) {
-          logger.warn({ message: "Draft invoice auto-create failed", submissionId: id, err });
-        }
+        await handleAcceptance(id);
       } else if (status === "Rejected") {
         await sendRejectedEmail(row.authorEmail, row.authorName, row.title);
       }
@@ -429,8 +423,7 @@ export const bulkUpdateStatus = async (req: Request, res: Response): Promise<voi
     if (sub.status === status) continue;
     try {
       if (status === "Accepted") {
-        await sendAcceptedEmail(sub.authorEmail, sub.authorName, sub.title, sub.id);
-        try { await ensureDraftInvoiceForSubmission(sub.id); } catch (_) { /* ignore */ }
+        await handleAcceptance(sub.id);
       } else if (status === "Rejected") {
         await sendRejectedEmail(sub.authorEmail, sub.authorName, sub.title);
       }

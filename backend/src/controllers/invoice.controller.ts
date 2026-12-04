@@ -5,7 +5,7 @@ import { env } from "../config/env.js";
 import { sendPaymentLinkEmail, sendPaymentReceiptEmail } from "../services/email.service.js";
 import { generateInvoiceId, getFinancialYear } from "../utils/generateId.js";
 import { apcAmountForCurrency, loadApcRates } from "../services/apcSettings.service.js";
-import { ensureDraftInvoiceForSubmission } from "../services/invoiceDraft.service.js";
+import { ensureDraftInvoiceForSubmission, sendAcceptanceIfPaid } from "../services/invoiceDraft.service.js";
 import { writeAuditLog } from "../utils/auditLog.js";
 import type { AuthRequest } from "../middlewares/auth.middleware.js";
 import { generateInvoicePdf } from "../services/invoicePdf.service.js";
@@ -265,6 +265,10 @@ export const markInvoicePaidManual = async (req: Request, res: Response): Promis
     }
   }
 
+  if (invoice.submissionId) {
+    void sendAcceptanceIfPaid(invoice.submissionId).catch(() => { });
+  }
+
   res.json({ success: true, message: "Marked as paid — submission moved to Ready for Preparation", invoiceId: finalInvoiceId });
 };
 
@@ -328,6 +332,7 @@ export const createManualInvoice = async (req: Request, res: Response): Promise<
       where: { id: submissionId },
       data: { paymentStatus: "Paid", paymentMethod: method ?? "Manual", paidAt: now }
     });
+    void sendAcceptanceIfPaid(submissionId).catch(() => { });
   }
 
   res.status(201).json(invoice);
