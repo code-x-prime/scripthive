@@ -10,6 +10,7 @@ import { submissionAuthorsDisplay } from "@/utils/submissionAuthors";
 import { useDebounce } from "@/hooks/useDebounce";
 import { Button } from "@/components/ui/button";
 import { ExportCsvDialog } from "@/components/export/ExportCsvDialog";
+import { CcEmailsInput } from "@/components/admin/CcEmailsInput";
 import { SUBMISSION_EXPORT_COLUMNS } from "@/utils/submissionExportColumns";
 
 const JOURNALS = [
@@ -84,6 +85,7 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError]           = useState("");
   const overlayRef = useRef<HTMLDivElement>(null);
+  const [ccEmails, setCcEmails] = useState<string[]>([]);
   const [titleTaken, setTitleTaken] = useState<{ title: string; message: string } | null>(null);
   const typedTitle = form.title.trim();
   const titleWarning = titleTaken && titleTaken.title === typedTitle ? titleTaken.message : "";
@@ -132,6 +134,8 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
     const fd = new FormData();
     Object.entries(form).forEach(([k, v]) => { if (v.trim()) fd.append(k, v.trim()); });
     if (file) fd.append("manuscript", file);
+    const cc = ccEmails.map((e) => e.trim()).filter(Boolean);
+    if (cc.length) fd.append("ccEmails", cc.join(","));
     if (selectedAddons.length > 0) {
       const picked = addonServices.filter((a) => selectedAddons.includes(a.id));
       fd.append("addons", JSON.stringify(picked));
@@ -179,6 +183,7 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
                   className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
                 <span className="mt-1 block text-xs font-normal text-gray-400">Confirmation email is sent to this address.</span>
               </label>
+              <div className="sm:col-span-2"><CcEmailsInput value={ccEmails} onChange={setCcEmails} /></div>
               <label className="block text-sm font-medium text-gray-700">
                 Phone
                 <input value={form.authorPhone} onChange={set("authorPhone")}

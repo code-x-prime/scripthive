@@ -62,6 +62,7 @@ export const resendArticleMail = async (req: Request, res: Response): Promise<vo
     const siteUrl = process.env.CLIENT_URL ?? "https://scripthive.org";
     await sendArticleDocumentsEmail({
       to: recipient,
+      ccFor: recipient.toLowerCase() === sub.authorEmail.toLowerCase() ? sub.id : undefined,
       authorName: sub.authorName,
       submissionId: sub.id,
       title: sub.title,

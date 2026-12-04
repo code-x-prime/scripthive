@@ -329,6 +329,11 @@ app.post('/submit-paper', submissionLimiter, (req, res) => {
 
         try {
             const { author_name, author_email, author_phone, journal, paper_title, author_names, country, addons } = req.body;
+            // Extra "CC" addresses from the form (repeated cc_emails[] fields)
+            const ccEmails = [].concat(req.body.cc_emails || [])
+                .map((e) => String(e).trim())
+                .filter((e) => /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(e))
+                .slice(0, 5);
             const abstract = req.body.abstract || '';
             const keywords = req.body.keywords || '';
             const file = req.file;
@@ -373,6 +378,7 @@ app.post('/submit-paper', submissionLimiter, (req, res) => {
                 fd.append('title', paper_title);
                 fd.append('authorName', authorsList[0]);
                 fd.append('authorEmail', author_email);
+                if (ccEmails.length) fd.append('ccEmails', ccEmails.join(','));
                 if (author_phone) fd.append('authorPhone', author_phone);
                 if (authorsList.length > 1) fd.append('coAuthors', authorsList.slice(1).join('; '));
                 fd.append('abstract', abstract);
@@ -454,6 +460,7 @@ app.post('/submit-paper', submissionLimiter, (req, res) => {
                 from: `"ScriptHive Publication" <${process.env.SUBMIT_SENDER_EMAIL || process.env.SENDER_EMAIL}>`,
                 replyTo: 'info@scripthive.org',
                 to: author_email,
+                cc: ccEmails,
                 subject: `Manuscript Submission Received – ScriptHive Publication [ID: ${submissionId}]`,
                 html: _shBase2('Manuscript Submission Received', `<p style="font-size:16px;color:#0f172a;font-weight:700;margin:0 0 6px;">Dear ${author_name},</p><p style="font-size:15px;color:#475569;margin:0 0 20px;line-height:1.6;">Thank you for submitting your research manuscript to <strong>${pickedJournalTitle}</strong>. We have successfully received your submission and it is now queued for editorial pre-screening followed by double-blind peer review.</p>${_shRows2([['Submission ID',`<span style="font-family:monospace;color:#1d4ed8;font-weight:800;">${submissionId}</span>`],['Journal',pickedJournalTitle],['Paper Title',paper_title],['Authors',authorsList.join(', ')],['Date & Time',timestamp],['Review Timeline','7–15 Working Days']])}<p style="font-size:14px;color:#475569;margin:0 0 8px;line-height:1.6;">Please keep your Submission ID safe — you'll need it to track your paper's status. For any queries, reply to this email with your Submission ID.</p><div style="margin-top:28px;border-top:2px solid #e8edf4;padding-top:20px;font-size:13px;color:#64748b;">Regards,<br/><strong style="color:#0f172a;">ScriptHive Editorial Team</strong><br/><a href="mailto:info@scripthive.org" style="color:#1d4ed8;text-decoration:none;">info@scripthive.org</a></div>`)
             };

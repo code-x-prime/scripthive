@@ -301,6 +301,7 @@ export const SubmissionDetailPage = () => {
                   <Mail className="h-3.5 w-3.5" /> Email
                 </dt>
                 <dd className="mt-1 break-all text-gray-900">{row.authorEmail}</dd>
+                {row.ccEmails?.length ? <dd className="mt-1 break-all text-xs text-gray-500">CC: {row.ccEmails.join(", ")}</dd> : null}
               </div>
               <div>
                 <dt className="flex items-center gap-1 text-xs font-medium text-gray-500">

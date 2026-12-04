@@ -1,11 +1,14 @@
 import { env } from "../config/env.js";
 import { emailTransporter } from "../config/email.js";
+import { loadCcEmails } from "../utils/ccEmails.js";
 
 interface SendMailParams {
   to: string | string[];
   subject: string;
   html: string;
   replyTo?: string;
+  /** Submission id whose extra author emails should be CC'd. */
+  ccFor?: string | undefined;
   attachments?: { filename: string; content: Buffer; contentType?: string }[];
 }
 
@@ -137,9 +140,11 @@ function divider(): string {
 }
 
 /* ── sendMail ──────────────────────────────────────────────────────────────── */
-export const sendMail = async ({ to, subject, html, replyTo, attachments }: SendMailParams): Promise<void> => {
+export const sendMail = async ({ to, subject, html, replyTo, attachments, ccFor }: SendMailParams): Promise<void> => {
+  const cc = ccFor ? await loadCcEmails(ccFor).catch(() => []) : [];
   await emailTransporter.sendMail({
     from: env.SMTP_FROM,
+    ...(cc.length ? { cc } : {}),
     to,
     subject,
     html,
@@ -175,6 +180,7 @@ export const sendSubmissionConfirmationEmail = async (
   `;
   await sendMail({
     to: authorEmail,
+    ccFor: submissionId,
     subject: `✅ Submission Received — ${submissionId}`,
     html: baseTemplate("Submission Received", `Your submission ${submissionId} has been received.`, body)
   });
@@ -225,6 +231,7 @@ export const sendPaymentReceiptEmail = async (
   `;
   await sendMail({
     to,
+    ccFor: to === env.ADMIN_EMAIL ? undefined : submissionId,
     subject: `🧾 Payment Receipt — ${invoiceId}`,
     html: baseTemplate("Payment Receipt", `Payment of ${currency} ${amount.toFixed(2)} received for ${invoiceId}.`, body)
   });
@@ -234,7 +241,8 @@ export const sendPaymentReceiptEmail = async (
 export const sendUnderReviewEmail = async (
   authorEmail: string,
   authorName: string,
-  title: string
+  title: string,
+  submissionId?: string
 ): Promise<void> => {
   const body = `
     ${greeting(authorName)}
@@ -253,6 +261,7 @@ export const sendUnderReviewEmail = async (
   `;
   await sendMail({
     to: authorEmail,
+    ccFor: submissionId,
     subject: `🔍 Manuscript Under Review`,
     html: baseTemplate("Under Review", `Your manuscript "${title}" is now under peer review.`, body)
   });
@@ -288,6 +297,7 @@ export const sendAcceptedEmail = async (
   `;
   await sendMail({
     to: authorEmail,
+    ccFor: submissionId,
     subject: `🎉 Manuscript Accepted — ${submissionId ?? title}`,
     html: baseTemplate("Manuscript Accepted", `Congratulations! Your manuscript has been accepted.`, body)
   });
@@ -297,7 +307,8 @@ export const sendAcceptedEmail = async (
 export const sendRejectedEmail = async (
   authorEmail: string,
   authorName: string,
-  title: string
+  title: string,
+  submissionId?: string
 ): Promise<void> => {
   const body = `
     ${greeting(authorName)}
@@ -316,6 +327,7 @@ export const sendRejectedEmail = async (
   `;
   await sendMail({
     to: authorEmail,
+    ccFor: submissionId,
     subject: `Editorial Decision — ${title}`,
     html: baseTemplate("Editorial Decision", `We have reached a decision on your manuscript.`, body)
   });
@@ -357,6 +369,7 @@ export const sendPaymentLinkEmail = async (
   `;
   await sendMail({
     to: authorEmail,
+    ccFor: submissionId,
     subject: `💳 APC Payment Required — ${submissionId}`,
     html: baseTemplate("Payment Required", `Complete your APC payment for submission ${submissionId}.`, body)
   });
@@ -367,7 +380,8 @@ export const sendDoiAssignedEmail = async (
   authorEmail: string,
   authorName: string,
   title: string,
-  doi: string
+  doi: string,
+  submissionId?: string
 ): Promise<void> => {
   const doiUrl = `https://doi.org/${doi}`;
   const body = `
@@ -387,6 +401,7 @@ export const sendDoiAssignedEmail = async (
   `;
   await sendMail({
     to: authorEmail,
+    ccFor: submissionId,
     subject: `🔗 DOI Assigned — ${doi}`,
     html: baseTemplate("DOI Assigned", `Your manuscript has been assigned DOI: ${doi}`, body)
   });
@@ -475,7 +490,8 @@ export const sendArticlePublishedEmailToAllAuthors = async (
     pubDate: string;
     issn: string;
     baseCertId: string;
-  }
+  },
+  submissionId?: string
 ): Promise<void> => {
   const plainTitle = stripHtml(title);
   const viewUrl = articlePageUrl || doiLink;
@@ -528,6 +544,7 @@ export const sendArticlePublishedEmailToAllAuthors = async (
 
     await sendMail({
       to: author.email,
+      ccFor: i === 0 ? submissionId : undefined,
       subject: `🌟 Your Article is Published — ${plainTitle}`,
       html: baseTemplate("Article Published", `Your article "${plainTitle}" is now published.`, body),
       ...(certPdf ? { attachments: [{ filename: `Publication_Certificate_${author.name.replace(/\s+/g, "_")}.pdf`, content: certPdf, contentType: "application/pdf" }] } : {})
@@ -538,6 +555,7 @@ export const sendArticlePublishedEmailToAllAuthors = async (
 /* ── Admin resend: publication notice and/or documents ─────────────────────── */
 export const sendArticleDocumentsEmail = async (data: {
   to: string;
+  ccFor?: string | undefined;
   authorName: string;
   submissionId: string;
   title: string;
@@ -570,6 +588,7 @@ export const sendArticleDocumentsEmail = async (data: {
   `;
   await sendMail({
     to: data.to,
+    ccFor: data.ccFor,
     subject: `Your Article — ${data.submissionId}`,
     html: baseTemplate("Your Article", `Details for ${data.submissionId}.`, body),
     ...(data.attachments.length ? { attachments: data.attachments } : {})

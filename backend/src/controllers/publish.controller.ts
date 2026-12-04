@@ -295,7 +295,8 @@ export const publishArticle = async (req: Request, res: Response): Promise<void>
           pubDate: pubDateStr,
           issn: journalIssn,
           baseCertId
-        }
+        },
+        submissionId
       );
     } catch (err) {
       logger.warn({ message: "Article published email failed", submissionId, err });

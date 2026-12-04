@@ -130,6 +130,7 @@ export interface Submission {
   country?: string | null;
   authorName: string;
   authorEmail: string;
+  ccEmails?: string[];
   authorPhone?: string | null;
   affiliations?: string | null;
   coAuthors?: string | null;

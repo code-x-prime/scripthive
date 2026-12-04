@@ -1,3 +1,4 @@
+import { loadCcEmails, parseCcEmails, saveCcEmails } from "../utils/ccEmails.js";
 import { findTitleOwner, normalizeTitle, TitleTakenError, titleTakenMessage } from "../utils/duplicateTitle.js";
 import type { Request, Response } from "express";
 import { Prisma } from "@prisma/client";
@@ -167,6 +168,8 @@ export const createSubmission = async (req: Request, res: Response): Promise<voi
     throw err;
   }
   const { created, duplicate } = result;
+  const ccEmails = parseCcEmails(data.ccEmails, created.authorEmail);
+  if (!duplicate) await saveCcEmails(created.id, ccEmails);
 
   if (duplicate) {
     res.json({ id: created.id, submissionId: created.id, _duplicate: true });
@@ -189,6 +192,7 @@ export const createSubmission = async (req: Request, res: Response): Promise<voi
           <tr><td style="padding:6px 12px;color:#555;">Submission ID</td><td style="padding:6px 12px;font-weight:bold;">${created.id}</td></tr>
           <tr><td style="padding:6px 12px;color:#555;">Author Name</td><td style="padding:6px 12px;">${created.authorName}</td></tr>
           <tr><td style="padding:6px 12px;color:#555;">Author Email</td><td style="padding:6px 12px;"><a href="mailto:${created.authorEmail}">${created.authorEmail}</a></td></tr>
+          ${ccEmails.length ? `<tr><td style="padding:6px 12px;color:#555;">CC Emails</td><td style="padding:6px 12px;">${ccEmails.join(", ")}</td></tr>` : ""}
           <tr><td style="padding:6px 12px;color:#555;">Title</td><td style="padding:6px 12px;">${created.title}</td></tr>
           <tr><td style="padding:6px 12px;color:#555;">Journal</td><td style="padding:6px 12px;">${created.journalId}</td></tr>
           <tr><td style="padding:6px 12px;color:#555;">Submitted At</td><td style="padding:6px 12px;">${created.createdAt.toUTCString()}</td></tr>
@@ -259,7 +263,7 @@ export const getSubmission = async (req: Request, res: Response): Promise<void> 
     res.status(404).json({ message: "Submission not found" });
     return;
   }
-  res.json(row);
+  res.json({ ...row, ccEmails: await loadCcEmails(row.id) });
 };
 
 export const updateSubmissionStatus = async (req: Request, res: Response): Promise<void> => {
@@ -291,11 +295,11 @@ export const updateSubmissionStatus = async (req: Request, res: Response): Promi
   if (prev.status !== status) {
     try {
       if (status === "UnderReview") {
-        await sendUnderReviewEmail(row.authorEmail, row.authorName, row.title);
+        await sendUnderReviewEmail(row.authorEmail, row.authorName, row.title, row.id);
       } else if (status === "Accepted") {
         await handleAcceptance(id);
       } else if (status === "Rejected") {
-        await sendRejectedEmail(row.authorEmail, row.authorName, row.title);
+        await sendRejectedEmail(row.authorEmail, row.authorName, row.title, row.id);
       }
     } catch (err) {
       logger.warn({ message: "Status notification email failed", submissionId: id, err });
@@ -442,7 +446,7 @@ export const bulkUpdateStatus = async (req: Request, res: Response): Promise<voi
       if (status === "Accepted") {
         await handleAcceptance(sub.id);
       } else if (status === "Rejected") {
-        await sendRejectedEmail(sub.authorEmail, sub.authorName, sub.title);
+        await sendRejectedEmail(sub.authorEmail, sub.authorName, sub.title, sub.id);
       }
     } catch (err) {
       logger.warn({ message: "Bulk status email failed", submissionId: sub.id, err });

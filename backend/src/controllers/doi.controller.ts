@@ -57,7 +57,7 @@ export const assignDoi = async (req: Request, res: Response): Promise<void> => {
   const sub = await prisma.submission.findUnique({ where: { id: submissionId } });
   if (sub) {
     try {
-      await sendDoiAssignedEmail(sub.authorEmail, sub.authorName, sub.title, doi);
+      await sendDoiAssignedEmail(sub.authorEmail, sub.authorName, sub.title, doi, sub.id);
     } catch (err) {
       logger.warn({ message: "DOI assigned email failed", submissionId, err });
     }

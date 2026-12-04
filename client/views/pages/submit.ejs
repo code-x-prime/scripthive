@@ -512,6 +512,13 @@
               <input type="email" id="author-email" name="author_email" class="form-control" placeholder=" " required>
               <label for="author-email" class="form-label">Email Address *</label>
             </div>
+            <div class="form-group full">
+              <div id="cc-email-list"></div>
+              <button type="button" id="add-cc-btn" class="sub-btn-outline">
+                <i class="fa-solid fa-plus"></i> Add Another Email (CC)
+              </button>
+              <p id="cc-email-hint" style="display:none;margin-top:8px;font-size:0.85rem;color:#64748b;">These addresses will get a copy of the emails about this paper.</p>
+            </div>
             <div class="form-group">
               <input type="tel" id="author-phone" name="author_phone" class="form-control" placeholder=" ">
               <label for="author-phone" class="form-label">Phone Number</label>
@@ -1121,6 +1128,25 @@
       }, 500);
     });
 
+    // Extra email rows, sent as CC
+    const ccList = document.getElementById('cc-email-list');
+    const ccButton = document.getElementById('add-cc-btn');
+    const ccHint = document.getElementById('cc-email-hint');
+    function refreshCc() {
+      ccButton.style.display = ccList.children.length >= 5 ? 'none' : '';
+      ccHint.style.display = ccList.children.length ? 'block' : 'none';
+    }
+    ccButton.addEventListener('click', function () {
+      const row = document.createElement('div');
+      row.style.cssText = 'display:flex;gap:8px;align-items:center;margin-bottom:10px;';
+      row.innerHTML = '<input type="email" name="cc_emails" class="form-control" placeholder="CC email address" style="flex:1;">' +
+        '<button type="button" aria-label="Remove email" style="border:0;background:none;font-size:1.4rem;color:#dc2626;cursor:pointer;">&times;</button>';
+      row.querySelector('button').addEventListener('click', function () { row.remove(); refreshCc(); });
+      ccList.appendChild(row);
+      row.querySelector('input').focus();
+      refreshCc();
+    });
+
     let _submitting = false; // guard against double submit
     function setSubmittingState(isBusy) {
       if (submitButton) {
@@ -1152,6 +1178,11 @@
         }
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const badCc = Array.from(ccList.querySelectorAll('input')).find((i) => i.value.trim() && !emailRegex.test(i.value.trim()));
+        if (badCc) {
+          showError('Please check this CC email address: ' + badCc.value);
+          return;
+        }
         if (!emailRegex.test(authorEmail)) {
           showError('Please provide a valid email address.');
           return;
