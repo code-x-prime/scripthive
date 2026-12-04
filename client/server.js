@@ -315,11 +315,13 @@ app.post('/submit-paper', submissionLimiter, (req, res) => {
         }
 
         try {
-            const { author_name, author_email, author_phone, journal, paper_title, abstract, keywords, author_names, country, addons } = req.body;
+            const { author_name, author_email, author_phone, journal, paper_title, author_names, country, addons } = req.body;
+            const abstract = req.body.abstract || '';
+            const keywords = req.body.keywords || '';
             const file = req.file;
 
             // Basic Field Validations
-            if (!author_name || !author_email || !journal || !paper_title || !abstract || !keywords) {
+            if (!author_name || !author_email || !journal || !paper_title) {
                 return res.status(400).json({ status: 'error', message: 'All marked fields (*) are required.' });
             }
 
@@ -446,7 +448,7 @@ app.post('/submit-paper', submissionLimiter, (req, res) => {
                 replyTo: author_email,
                 to: ADMIN_EMAIL,
                 subject: `New Paper Submission: ${submissionId} | ${pickedJournalTitle}`,
-                html: _shBase2('New Manuscript Submitted — Admin Alert', `<div style="background:#fff3cd;border-left:4px solid #f59e0b;padding:12px 16px;margin-bottom:24px;font-size:13px;color:#92400e;font-weight:600;">New submission received · IP: <span style="font-family:monospace;">${ip}</span> · ${timestamp}</div>${_shRows2([['Submission ID',`<span style="font-family:monospace;color:#1d4ed8;font-weight:800;">${submissionId}</span>`],['Journal',pickedJournalTitle],['Paper Title',`<strong>${paper_title}</strong>`],['Authors',authorsList.join(', ')],['Email',`<a href="mailto:${author_email}" style="color:#1d4ed8;text-decoration:none;">${author_email}</a>`],['Phone',author_phone||'Not provided'],['Keywords',`<span style="font-family:monospace;font-size:12px;">${keywords}</span>`]])}<div style="margin-top:20px;"><div style="background:#0f172a;padding:10px 16px;font-size:11px;font-weight:800;color:#93c5fd;letter-spacing:1.5px;text-transform:uppercase;">Abstract</div><div style="border:1px solid #dde3ed;border-top:none;padding:16px;font-size:14px;color:#334155;line-height:1.7;text-align:justify;">${abstract.replace(/\n/g,'<br/>')}</div></div><div style="margin-top:16px;background:#f0fdf4;border-left:4px solid #22c55e;padding:12px 16px;font-size:13px;color:#166534;font-weight:600;">Manuscript file attached to this email</div>`),
+                html: _shBase2('New Manuscript Submitted — Admin Alert', `<div style="background:#fff3cd;border-left:4px solid #f59e0b;padding:12px 16px;margin-bottom:24px;font-size:13px;color:#92400e;font-weight:600;">New submission received · IP: <span style="font-family:monospace;">${ip}</span> · ${timestamp}</div>${_shRows2([['Submission ID',`<span style="font-family:monospace;color:#1d4ed8;font-weight:800;">${submissionId}</span>`],['Journal',pickedJournalTitle],['Paper Title',`<strong>${paper_title}</strong>`],['Authors',authorsList.join(', ')],['Email',`<a href="mailto:${author_email}" style="color:#1d4ed8;text-decoration:none;">${author_email}</a>`],['Phone',author_phone||'Not provided'],...(keywords ? [['Keywords',`<span style="font-family:monospace;font-size:12px;">${keywords}</span>`]] : [])])}${abstract ? `<div style="margin-top:20px;"><div style="background:#0f172a;padding:10px 16px;font-size:11px;font-weight:800;color:#93c5fd;letter-spacing:1.5px;text-transform:uppercase;">Abstract</div><div style="border:1px solid #dde3ed;border-top:none;padding:16px;font-size:14px;color:#334155;line-height:1.7;text-align:justify;">${abstract.replace(/\n/g,'<br/>')}</div></div>` : ''}<div style="margin-top:16px;background:#f0fdf4;border-left:4px solid #22c55e;padding:12px 16px;font-size:13px;color:#166534;font-weight:600;">Manuscript file attached to this email</div>`),
                 attachments: [
                     {
                         filename: file.originalname,

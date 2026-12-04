@@ -70,8 +70,7 @@ interface AdminCreateModalProps {
 
 const EMPTY_FORM = {
   journalId: "", title: "", authorName: "", authorEmail: "",
-  authorPhone: "", coAuthors: "", affiliations: "", abstract: "",
-  keywords: "", articleType: "Research", country: "", address: "", state: "",
+  authorPhone: "", coAuthors: "", affiliations: "", articleType: "Research", country: "", state: "",
 };
 
 interface AddonService { id: string; label: string; price: number; currency: string; enabled: boolean }
@@ -114,7 +113,7 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
-    if (!form.journalId || !form.title.trim() || !form.authorName.trim() || !form.authorEmail.trim() || !form.abstract.trim() || !form.keywords.trim()) {
+    if (!form.journalId || !form.title.trim() || !form.authorName.trim() || !form.authorEmail.trim()) {
       setError("Fill in all required fields."); return;
     }
     const fd = new FormData();
@@ -221,21 +220,6 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
                   className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm" />
               </label>
             </div>
-            <label className="block text-sm font-medium text-gray-700">
-              Address
-              <input value={form.address} onChange={set("address")} placeholder="Full address"
-                className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm" />
-            </label>
-            <label className="block text-sm font-medium text-gray-700">
-              Abstract *
-              <textarea value={form.abstract} onChange={set("abstract")} rows={4} required
-                className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
-            </label>
-            <label className="block text-sm font-medium text-gray-700">
-              Keywords *
-              <input value={form.keywords} onChange={set("keywords")} placeholder="keyword1, keyword2"
-                required className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
-            </label>
             <div>
               <p className="text-sm font-medium text-gray-700">Manuscript PDF <span className="text-gray-400">(optional)</span></p>
               <label className="mt-1 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/50 px-4 py-4 hover:border-green-300 hover:bg-green-50/30">

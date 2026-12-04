@@ -63,7 +63,7 @@ export const updatePublishedArticle = async (req: Request, res: Response): Promi
 
 export const createSubmission = async (req: Request, res: Response): Promise<void> => {
   const data = req.body as Record<string, string>;
-  if (!data.journalId || !data.title || !data.authorName || !data.authorEmail || !data.abstract || !data.keywords) {
+  if (!data.journalId || !data.title || !data.authorName || !data.authorEmail) {
     res.status(400).json({ message: "Missing required submission fields" });
     return;
   }

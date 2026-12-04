@@ -530,10 +530,6 @@
               </div>
               <span id="country-currency-badge" style="display:none;position:absolute;right:12px;top:50%;transform:translateY(-50%);background:#eff6ff;color:#2563eb;font-size:0.75rem;font-weight:700;padding:3px 8px;border-radius:8px;"></span>
             </div>
-            <div class="form-group full">
-              <input type="text" id="author-address" name="author_address" class="form-control" placeholder=" " maxlength="300">
-              <label for="author-address" class="form-label">Address</label>
-            </div>
             <div class="form-group">
               <input type="text" id="author-state" name="author_state" class="form-control" placeholder=" " maxlength="100">
               <label for="author-state" class="form-label">State / Province</label>
@@ -584,14 +580,6 @@
               <button type="button" id="add-author-btn" class="sub-btn-outline">
                 <i class="fa-solid fa-plus"></i> Add More Author Names
               </button>
-            </div>
-            <div class="form-group full" style="margin-top: 15px;">
-              <textarea id="abstract" name="abstract" class="form-control" placeholder=" " required></textarea>
-              <label for="abstract" class="form-label">Abstract * (150–250 words)</label>
-            </div>
-            <div class="form-group full">
-              <input type="text" id="keywords" name="keywords" class="form-control" placeholder=" " required>
-              <label for="keywords" class="form-label">Keywords * (5–7 keywords, comma separated)</label>
             </div>
           </div>
         </div>
@@ -1121,11 +1109,9 @@
         const authorEmail = document.getElementById('author-email').value.trim();
         const journal = document.getElementById('journal-select').value;
         const paperTitle = document.getElementById('paper-title').value.trim();
-        const abstract = document.getElementById('abstract').value.trim();
-        const keywords = document.getElementById('keywords').value.trim();
         const declaration = document.getElementById('declaration').checked;
 
-        if (!authorName || !authorEmail || !journal || !paperTitle || !abstract || !keywords) {
+        if (!authorName || !authorEmail || !journal || !paperTitle) {
           showError('Please fill out all marked fields (*) before submitting.');
           return;
         }

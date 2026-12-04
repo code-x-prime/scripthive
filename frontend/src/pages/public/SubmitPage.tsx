@@ -24,8 +24,6 @@ export const SubmitPage = () => {
   const [authorPhone, setAuthorPhone] = useState("");
   const [coAuthors, setCoAuthors] = useState("");
   const [affiliations, setAffiliations] = useState("");
-  const [abstract, setAbstract] = useState("");
-  const [keywords, setKeywords] = useState("");
   const [articleType, setArticleType] = useState("Research");
   const [country, setCountry] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -85,8 +83,8 @@ export const SubmitPage = () => {
       setFormError("Please select a journal.");
       return;
     }
-    if (!title.trim() || !authorName.trim() || !abstract.trim() || !keywords.trim()) {
-      setFormError("Please fill in title, author name, abstract, and keywords.");
+    if (!title.trim() || !authorName.trim()) {
+      setFormError("Please fill in title and author name.");
       return;
     }
     if (!authorEmail.trim() || !isValidEmail(authorEmail)) {
@@ -103,8 +101,6 @@ export const SubmitPage = () => {
     fd.append("title", title.trim());
     fd.append("authorName", authorName.trim());
     fd.append("authorEmail", authorEmail.trim().toLowerCase());
-    fd.append("abstract", abstract.trim());
-    fd.append("keywords", keywords.trim());
     if (authorPhone.trim()) fd.append("authorPhone", authorPhone.trim());
     if (coAuthors.trim()) fd.append("coAuthors", coAuthors.trim());
     if (affiliations.trim()) fd.append("affiliations", affiliations.trim());
@@ -252,28 +248,7 @@ export const SubmitPage = () => {
               </label>
             </div>
 
-            <label className="block text-sm font-medium text-gray-700">
-              Abstract *
-              <textarea
-                value={abstract}
-                onChange={(e) => setAbstract(e.target.value)}
-                rows={6}
-                placeholder="Paste or type your abstract"
-                className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:border-green-500 focus:outline-none focus:ring-1 focus:ring-green-500"
-                required
-              />
-            </label>
 
-            <label className="block text-sm font-medium text-gray-700">
-              Keywords *
-              <input
-                value={keywords}
-                onChange={(e) => setKeywords(e.target.value)}
-                placeholder="keyword1, keyword2, keyword3"
-                className="mt-1 h-11 w-full rounded-lg border border-gray-200 px-3 text-sm"
-                required
-              />
-            </label>
 
             <label className="block text-sm font-medium text-gray-700">
               Manuscript (PDF only) *

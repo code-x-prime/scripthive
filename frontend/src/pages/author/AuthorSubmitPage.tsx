@@ -28,11 +28,8 @@ export function AuthorSubmitPage() {
   const [journalId, setJournalId]     = useState("");
   const [title, setTitle]             = useState("");
   const [coAuthors, setCoAuthors]     = useState("");
-  const [abstract, setAbstract]       = useState("");
-  const [keywords, setKeywords]       = useState("");
   const [articleType, setArticleType] = useState("Research");
   const [country, setCountry]         = useState("");
-  const [authorAddress, setAuthorAddress] = useState("");
   const [authorState, setAuthorState] = useState("");
   const [affiliations, setAffiliations] = useState("");
   const [file, setFile]               = useState<File | null>(null);
@@ -89,18 +86,13 @@ export function AuthorSubmitPage() {
     e.preventDefault();
     if (!journalId.trim()) { toast.error("Please select a journal."); return; }
     if (!title.trim())     { toast.error("Paper title is required."); return; }
-    if (!abstract.trim())  { toast.error("Abstract is required."); return; }
-    if (!keywords.trim())  { toast.error("Keywords are required."); return; }
     if (!file)             { toast.error("Please attach your manuscript file."); return; }
 
     const fd = new FormData();
     fd.append("journalId",   journalId.trim());
     fd.append("title",       title.trim());
-    fd.append("abstract",    abstract.trim());
-    fd.append("keywords",    keywords.trim());
     fd.append("articleType", articleType);
     if (country.trim())      fd.append("country",      country.trim());
-    if (authorAddress.trim()) fd.append("author_address", authorAddress.trim());
     if (authorState.trim())   fd.append("author_state",   authorState.trim());
     if (coAuthors.trim())    fd.append("coAuthors",    coAuthors.trim());
     if (affiliations.trim()) fd.append("affiliations", affiliations.trim());
@@ -178,11 +170,6 @@ export function AuthorSubmitPage() {
               <input value={authorState} onChange={(e) => setAuthorState(e.target.value)}
                 placeholder="e.g. Maharashtra" className={inputCls} />
             </div>
-            <div className="md:col-span-2">
-              <label className={labelCls}>Address</label>
-              <input value={authorAddress} onChange={(e) => setAuthorAddress(e.target.value)}
-                placeholder="Full postal address" className={inputCls} />
-            </div>
           </div>
         </div>
 
@@ -207,19 +194,6 @@ export function AuthorSubmitPage() {
               <textarea value={affiliations} onChange={(e) => setAffiliations(e.target.value)}
                 rows={2} placeholder="Department, University, City, Country"
                 className={`${inputCls} resize-none`} />
-            </div>
-            <div>
-              <label className={labelCls}>Abstract *</label>
-              <textarea value={abstract} onChange={(e) => setAbstract(e.target.value)}
-                rows={6} placeholder="Provide a concise summary of your research (150–300 words)…"
-                className={`${inputCls} resize-y`} required />
-            </div>
-            <div>
-              <label className={labelCls}>Keywords *</label>
-              <input value={keywords} onChange={(e) => setKeywords(e.target.value)}
-                placeholder="keyword1, keyword2, keyword3, keyword4, keyword5"
-                className={inputCls} required />
-              <p className="mt-1 text-xs text-slate-400">5–7 keywords, comma-separated</p>
             </div>
           </div>
         </div>

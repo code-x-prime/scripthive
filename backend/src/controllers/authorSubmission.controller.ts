@@ -89,7 +89,7 @@ export const createAuthorSubmission = async (req: AuthorRequest, res: Response):
   }
 
   const data = req.body as Record<string, string>;
-  if (!data.journalId || !data.title || !data.abstract || !data.keywords) {
+  if (!data.journalId || !data.title) {
     res.status(400).json({ message: "Missing required submission fields" });
     return;
   }
@@ -248,8 +248,8 @@ export const updateAuthorSubmission = async (req: AuthorRequest, res: Response):
   }
 
   const data = req.body as Record<string, string>;
-  if (!data.title?.trim() || !data.abstract?.trim() || !data.keywords?.trim()) {
-    res.status(400).json({ message: "Title, abstract, and keywords are required" });
+  if (!data.title?.trim()) {
+    res.status(400).json({ message: "Title is required" });
     return;
   }
 
@@ -272,8 +272,8 @@ export const updateAuthorSubmission = async (req: AuthorRequest, res: Response):
     where: { id },
     data: {
       title: data.title.trim(),
-      abstract: data.abstract,
-      keywords: data.keywords,
+      abstract: data.abstract ?? existing.abstract,
+      keywords: data.keywords ?? existing.keywords,
       coAuthors: data.coAuthors?.trim() || null,
       country: data.country?.trim() || null,
       affiliations: data.affiliations?.trim() || null,
