@@ -84,6 +84,19 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError]           = useState("");
   const overlayRef = useRef<HTMLDivElement>(null);
+  const [titleTaken, setTitleTaken] = useState<{ title: string; message: string } | null>(null);
+  const typedTitle = form.title.trim();
+  const titleWarning = titleTaken && titleTaken.title === typedTitle ? titleTaken.message : "";
+
+  useEffect(() => {
+    if (typedTitle.length < 4) return;
+    const timer = setTimeout(() => {
+      void apiJson<{ taken: boolean; message?: string }>(`/submissions/check-title?title=${encodeURIComponent(typedTitle)}`)
+        .then((r) => setTitleTaken(r.taken ? { title: typedTitle, message: r.message ?? "" } : null))
+        .catch(() => {});
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [typedTitle]);
 
   useEffect(() => {
     void apiJson<Journal[]>("/journals").then(setJournals).catch(() => {});
@@ -199,6 +212,9 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
               <input value={form.title} onChange={set("title")} required
                 className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
             </label>
+            {titleWarning && (
+              <p role="alert" className="rounded-lg border-2 border-red-500 bg-red-50 px-4 py-3 text-base font-semibold text-red-800">⚠ {titleWarning}</p>
+            )}
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm font-medium text-gray-700">
                 Article type

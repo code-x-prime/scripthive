@@ -563,6 +563,7 @@
             <div class="form-group full">
               <input type="text" id="paper-title" name="paper_title" class="form-control" placeholder=" " required>
               <label for="paper-title" class="form-label">Paper Title *</label>
+              <div id="title-taken-warning" role="alert" style="display:none;margin-top:10px;padding:14px 16px;border:2px solid #dc2626;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:1.05rem;font-weight:600;line-height:1.5;"></div>
             </div>
             <div class="form-group full" id="authors-container">
               <div style="font-weight: 600; color: var(--text-dark); margin-bottom: 10px; font-size: 0.95rem;">Author Names <span style="color:var(--brand-danger);">*</span></div>
@@ -1091,6 +1092,29 @@
     // AJAX Form submission
     const form = document.getElementById('paper-submit-form');
     const submitButton = form ? form.querySelector('.submit-btn') : null;
+    // Warn as soon as the typed paper title is already taken
+    const titleInput = document.getElementById('paper-title');
+    const titleWarning = document.getElementById('title-taken-warning');
+    let titleCheckTimer = null;
+    let titleTakenText = '';
+    titleInput.addEventListener('input', function () {
+      clearTimeout(titleCheckTimer);
+      titleTakenText = '';
+      titleWarning.style.display = 'none';
+      const value = titleInput.value.trim();
+      if (value.length < 4) return;
+      titleCheckTimer = setTimeout(async function () {
+        try {
+          const r = await fetch('/check-title?title=' + encodeURIComponent(value));
+          const data = await r.json();
+          if (titleInput.value.trim() !== value || !data.taken) return;
+          titleTakenText = data.message;
+          titleWarning.textContent = '⚠ ' + data.message;
+          titleWarning.style.display = 'block';
+        } catch (_) { /* the server checks again on submit */ }
+      }, 500);
+    });
+
     let _submitting = false; // guard against double submit
     function setSubmittingState(isBusy) {
       if (submitButton) {
@@ -1113,6 +1137,11 @@
 
         if (!authorName || !authorEmail || !journal || !paperTitle) {
           showError('Please fill out all marked fields (*) before submitting.');
+          return;
+        }
+
+        if (titleTakenText) {
+          showError(titleTakenText);
           return;
         }
 

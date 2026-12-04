@@ -1,3 +1,4 @@
+import { findTitleOwner, normalizeTitle, TitleTakenError, titleTakenMessage } from "../utils/duplicateTitle.js";
 import type { Request, Response } from "express";
 import { Prisma } from "@prisma/client";
 import path from "node:path";
@@ -61,6 +62,16 @@ export const updatePublishedArticle = async (req: Request, res: Response): Promi
   res.json(updated);
 };
 
+/** Public: tells the submit forms whether a paper title is already taken. */
+export const checkTitle = async (req: Request, res: Response): Promise<void> => {
+  const owner = await findTitleOwner(String(req.query.title ?? ""));
+  res.json(
+    owner
+      ? { taken: true, authorName: owner.authorName, submissionId: owner.id, message: titleTakenMessage(owner) }
+      : { taken: false }
+  );
+};
+
 export const createSubmission = async (req: Request, res: Response): Promise<void> => {
   const data = req.body as Record<string, string>;
   if (!data.journalId || !data.title || !data.authorName || !data.authorEmail) {
@@ -79,9 +90,11 @@ export const createSubmission = async (req: Request, res: Response): Promise<voi
   const abstract = String(data.abstract ?? "").trim();
   const keywords = String(data.keywords ?? "").trim();
   const duplicateWindowMs = 10 * 60 * 1000;
-  const duplicateKey = `${authorEmail}|${journalId}|${title.toLowerCase()}`;
+  const duplicateKey = normalizeTitle(title);
 
-  const { created, duplicate } = await prisma.$transaction(async (tx) => {
+  let result;
+  try {
+  result = await prisma.$transaction(async (tx) => {
     // Serialize duplicate checks for the same paper so double-click / retry requests can't create twins.
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${duplicateKey}))`;
 
@@ -96,6 +109,9 @@ export const createSubmission = async (req: Request, res: Response): Promise<voi
     if (recentDuplicate) {
       return { created: recentDuplicate, duplicate: true as const };
     }
+
+    const owner = await findTitleOwner(title, tx);
+    if (owner) throw new TitleTakenError(owner);
 
     const linkedAuthor = await tx.author.findUnique({ where: { email: authorEmail } });
     const submissionId = generateSubmissionId(new Date());
@@ -138,6 +154,14 @@ export const createSubmission = async (req: Request, res: Response): Promise<voi
 
     return { created: submission, duplicate: false as const };
   });
+  } catch (err) {
+    if (err instanceof TitleTakenError) {
+      res.status(409).json({ message: err.message, titleTaken: true });
+      return;
+    }
+    throw err;
+  }
+  const { created, duplicate } = result;
 
   if (duplicate) {
     res.json({ id: created.id, submissionId: created.id, _duplicate: true });

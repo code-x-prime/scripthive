@@ -305,6 +305,19 @@ submitTransporter.verify(function (error, success) {
     }
 });
 
+// Live duplicate-title check used by the submit form
+const titleCheckLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 60, standardHeaders: true, legacyHeaders: false });
+app.get('/check-title', titleCheckLimiter, async (req, res) => {
+    try {
+        const apiUrl = process.env.SCRIPTHIVE_API_URL || 'http://localhost:3001';
+        const apiRes = await fetch(`${apiUrl}/api/submissions/check-title?title=${encodeURIComponent(String(req.query.title || ''))}`);
+        res.status(apiRes.status).json(await apiRes.json());
+    } catch (err) {
+        console.warn('[check-title]', err.message);
+        res.json({ taken: false });
+    }
+});
+
 // POST Route for Manuscript Submission
 app.post('/submit-paper', submissionLimiter, (req, res) => {
     manuscriptUpload.single('manuscript')(req, res, async function (err) {
@@ -387,6 +400,9 @@ app.post('/submit-paper', submissionLimiter, (req, res) => {
                     console.log('[ScriptHive API] Submission created, ID:', submissionId);
                 } else {
                     const errBody = await apiRes.json().catch(() => ({}));
+                    if (errBody.titleTaken) {
+                        return res.status(409).json({ status: 'error', message: errBody.message });
+                    }
                     console.warn('[ScriptHive API] Forward failed:', errBody.message || apiRes.status);
                 }
             } catch (fwdErr) {
