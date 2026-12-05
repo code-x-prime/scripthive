@@ -578,6 +578,7 @@ function ActivityTab({ activityData }: { activityData: ActivityPayload }) {
 type ReportsTab = "analytics" | "activity" | "published";
 
 export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: ReportsTab }) => {
+  const isPublishedPage = initialTab === "published";
   const [activeTab, setActiveTab]   = useState<ReportsTab>(initialTab);
   const [data, setData]             = useState<ReportsPayload | null>(null);
   const [activityData, setActivityData] = useState<ActivityPayload | null>(null);
@@ -651,7 +652,7 @@ export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: Reports
     }
   };
 
-  useEffect(() => { queueMicrotask(() => void load()); }, [load]);
+  useEffect(() => { if (!isPublishedPage) queueMicrotask(() => void load()); }, [load, isPublishedPage]);
 
   useEffect(() => {
     if (activeTab === "activity") void loadActivity(activityDays);
@@ -693,283 +694,10 @@ export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: Reports
   const hasPublishedFilters = publishedSearch !== "" || publishedDateFrom !== "" || publishedDateTo !== "";
   const clearPublishedFilters = () => { setPublishedSearch(""); setPublishedDateFrom(""); setPublishedDateTo(""); };
 
-  if (loading) {
+  // Published Articles is its own page: no analytics data, tabs or export actions.
+  if (isPublishedPage) {
     return (
-      <section className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-slate-500">
-        <Loader2 className="h-8 w-8 animate-spin text-green-600" />
-        <p className="text-sm">Loading analytics…</p>
-      </section>
-    );
-  }
-
-  if (!data) {
-    return (
-      <section className="space-y-4">
-        <h1 className="font-heading text-3xl text-slate-900">Reports</h1>
-        <p className="text-red-600">Could not load report data.</p>
-        <button type="button" onClick={() => void load()}
-          className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
-          Retry
-        </button>
-      </section>
-    );
-  }
-
-  const { summary } = data;
-  const usdFmt = `$${summary.totalRevenueUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  const inrFmt = `₹${summary.totalRevenueInr.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
-
-  const statusPie = data.submissionsByStatus.map((s, i) => ({
-    name: s.label, value: s.count,
-    fill: STATUS_COLORS[s.label] ?? PIE_FALLBACK[i % PIE_FALLBACK.length]
-  }));
-
-  return (
-    <section id="report-section" className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="font-heading text-3xl text-slate-900">Reports &amp; Analytics</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            Live data — submissions, revenue, DOI, user activity · Generated {new Date().toLocaleDateString()}
-          </p>
-        </div>
-        <div className="no-print flex gap-2">
-          {activeTab === "analytics" ? (
-            <>
-              <button type="button" onClick={() => void load()}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                Refresh
-              </button>
-              <button type="button" onClick={() => downloadExcel(data)}
-                className="inline-flex items-center gap-2 rounded-lg border border-green-300 bg-white px-4 py-2 text-sm font-medium text-green-700 hover:bg-green-50">
-                <FileSpreadsheet className="h-4 w-4" />
-                Export Excel (CSV)
-              </button>
-              <button type="button" onClick={handlePrint}
-                className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
-                <Printer className="h-4 w-4" />
-                Download PDF
-              </button>
-            </>
-          ) : (
-            <>
-              <select
-                value={activityDays}
-                onChange={(e) => setActivityDays(Number(e.target.value))}
-                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
-                <option value={7}>Last 7 days</option>
-                <option value={30}>Last 30 days</option>
-                <option value={60}>Last 60 days</option>
-                <option value={90}>Last 90 days</option>
-              </select>
-              <button type="button" onClick={() => void loadActivity(activityDays)}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
-                Refresh
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-
-      {/* Tabs */}
-      <div className="flex gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 w-fit">
-        {([["analytics", "Analytics", FileText], ["activity", "User Activity", Activity], ["published", "Published Articles", BookOpen]] as const).map(([id, label, Icon]) => (
-          <button key={id} type="button"
-            onClick={() => setActiveTab(id)}
-            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
-              activeTab === id
-                ? "bg-white text-slate-900 shadow-sm"
-                : "text-slate-500 hover:text-slate-700"
-            }`}>
-            <Icon className="h-4 w-4" />
-            {label}
-          </button>
-        ))}
-      </div>
-
-      {/* Activity tab */}
-      {activeTab === "activity" && (
-        activityLoading
-          ? <div className="flex items-center justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-green-600" /></div>
-          : activityData
-            ? <ActivityTab activityData={activityData} />
-            : <p className="text-sm text-slate-400 py-8 text-center">No activity data</p>
-      )}
-
-      {/* Analytics tab */}
-      {activeTab === "analytics" && <>
-
-      {/* KPI cards */}
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard title="Total submissions" value={String(summary.totalSubmissions)}
-          sub={`${summary.published} published`} icon={FileText} accent="green" />
-        <StatCard title="Under review" value={String(summary.underReview)}
-          sub={`${summary.accepted} accepted`} icon={BookOpen} accent="blue" />
-        <StatCard title="Revenue (paid)" value={usdFmt}
-          sub={inrFmt} icon={DollarSign} accent="teal" />
-        <StatCard title="DOI &amp; invoices" value={`${summary.mintedDoi} minted`}
-          sub={`${summary.pendingDoi} DOI pending · ${summary.pendingInvoices} invoices pending`}
-          icon={Hash} accent="amber" />
-      </div>
-
-      {/* Monthly charts */}
-      <div className="grid gap-6 lg:grid-cols-2">
-        <ChartCard title="Submissions trend" subtitle="New vs published — last 6 months">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data.monthlySubmissions} barGap={4}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Legend />
-              <Bar dataKey="submissions" name="New" fill="#3b82f6" radius={[4,4,0,0]} />
-              <Bar dataKey="published"   name="Published" fill="#16a34a" radius={[4,4,0,0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
-        <ChartCard title="Revenue trend" subtitle="Paid APC — last 6 months">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={data.monthlyRevenue}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-              <YAxis tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Legend />
-              <Line type="monotone" dataKey="usd" name="USD ($)" stroke="#16a34a" strokeWidth={2} dot={{ r: 4 }} />
-              <Line type="monotone" dataKey="inr" name="INR (₹)" stroke="#0d9488" strokeWidth={2} dot={{ r: 4 }} />
-            </LineChart>
-          </ResponsiveContainer>
-        </ChartCard>
-      </div>
-
-      {/* Status + Journal + Invoice charts */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <ChartCard title="By status" subtitle="All submissions">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <Pie data={statusPie} dataKey="value" nameKey="name"
-                cx="50%" cy="50%" outerRadius={95} innerRadius={30}
-                label={({ name, percent }) =>
-                  `${String(name).slice(0,6)} ${((percent as number) * 100).toFixed(0)}%`
-                }
-                labelLine={false}
-              >
-                {statusPie.map((entry, i) => (
-                  <Cell key={entry.name} fill={entry.fill || PIE_FALLBACK[i % PIE_FALLBACK.length]!} />
-                ))}
-              </Pie>
-              <Tooltip />
-              <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
-            </PieChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
-        <ChartCard title="By journal" subtitle="All submissions">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data.submissionsByJournal} layout="vertical" margin={{ left: 4, right: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
-              <YAxis type="category" dataKey="label" width={64} tick={{ fontSize: 10 }} />
-              <Tooltip />
-              <Bar dataKey="count" name="Submissions" fill="#16a34a" radius={[0,4,4,0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartCard>
-
-        <ChartCard title="Invoice status" subtitle="All time">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={data.paymentsByStatus}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-              <XAxis dataKey="label" tick={{ fontSize: 11 }} />
-              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-              <Tooltip />
-              <Bar dataKey="count" name="Invoices" fill="#059669" radius={[4,4,0,0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </ChartCard>
-      </div>
-
-      {/* Summary table — printable */}
-      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden print:shadow-none">
-        <div className="border-b border-slate-100 px-5 py-3 flex items-center justify-between">
-          <h3 className="font-semibold text-slate-800">Summary breakdown</h3>
-          <span className="text-xs text-slate-400">{new Date().toLocaleDateString()}</span>
-        </div>
-        <div className="grid gap-px bg-slate-100 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { label: "Pending",          value: summary.pending },
-            { label: "Under review",     value: summary.underReview },
-            { label: "Accepted",         value: summary.accepted },
-            { label: "Rejected",         value: summary.rejected },
-            { label: "Published",        value: summary.published },
-            { label: "Paid invoices",    value: summary.paidInvoices },
-            { label: "Pending invoices", value: summary.pendingInvoices },
-            { label: "DOI minted",       value: summary.mintedDoi }
-          ].map((r) => (
-            <div key={r.label} className="bg-white px-5 py-4">
-              <p className="text-xs text-slate-500">{r.label}</p>
-              <p className="mt-1 text-2xl font-bold text-slate-900">{r.value}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Monthly data tables — visible in print */}
-      <div className="grid gap-6 lg:grid-cols-2 print:grid-cols-2">
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden print:shadow-none">
-          <div className="border-b border-slate-100 px-5 py-3">
-            <h3 className="font-semibold text-slate-800">Monthly submissions</h3>
-          </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                <th className="px-4 py-2 text-left">Month</th>
-                <th className="px-4 py-2 text-right">New</th>
-                <th className="px-4 py-2 text-right">Published</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.monthlySubmissions.map((m) => (
-                <tr key={m.month} className="border-t border-slate-100">
-                  <td className="px-4 py-2 text-slate-700">{m.month}</td>
-                  <td className="px-4 py-2 text-right font-medium text-blue-700">{m.submissions}</td>
-                  <td className="px-4 py-2 text-right font-medium text-green-700">{m.published}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden print:shadow-none">
-          <div className="border-b border-slate-100 px-5 py-3">
-            <h3 className="font-semibold text-slate-800">Monthly revenue</h3>
-          </div>
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                <th className="px-4 py-2 text-left">Month</th>
-                <th className="px-4 py-2 text-right">USD</th>
-                <th className="px-4 py-2 text-right">INR</th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.monthlyRevenue.map((m) => (
-                <tr key={m.month} className="border-t border-slate-100">
-                  <td className="px-4 py-2 text-slate-700">{m.month}</td>
-                  <td className="px-4 py-2 text-right font-medium text-green-700">${m.usd.toFixed(2)}</td>
-                  <td className="px-4 py-2 text-right font-medium text-teal-700">₹{m.inr.toLocaleString("en-IN")}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      </> /* end analytics tab */}
-
-      {activeTab === "published" && (
+      <section className="space-y-6">
         <div className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-3">
             <h2 className="text-lg font-semibold text-slate-800">Published Articles</h2>
@@ -1180,8 +908,287 @@ export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: Reports
               </div>
           )}
         </div>
+        {resendFor && <ResendMailDialog article={resendFor} onClose={() => setResendFor(null)} />}
+      </section>
+    );
+  }
+
+  if (loading) {
+    return (
+      <section className="flex min-h-[50vh] flex-col items-center justify-center gap-3 text-slate-500">
+        <Loader2 className="h-8 w-8 animate-spin text-green-600" />
+        <p className="text-sm">Loading analytics…</p>
+      </section>
+    );
+  }
+
+  if (!data) {
+    return (
+      <section className="space-y-4">
+        <h1 className="font-heading text-3xl text-slate-900">Reports</h1>
+        <p className="text-red-600">Could not load report data.</p>
+        <button type="button" onClick={() => void load()}
+          className="rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
+          Retry
+        </button>
+      </section>
+    );
+  }
+
+  const { summary } = data;
+  const usdFmt = `$${summary.totalRevenueUsd.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const inrFmt = `₹${summary.totalRevenueInr.toLocaleString("en-IN", { maximumFractionDigits: 0 })}`;
+
+  const statusPie = data.submissionsByStatus.map((s, i) => ({
+    name: s.label, value: s.count,
+    fill: STATUS_COLORS[s.label] ?? PIE_FALLBACK[i % PIE_FALLBACK.length]
+  }));
+
+  return (
+    <section id="report-section" className="space-y-6">
+      {/* Header */}
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-heading text-3xl text-slate-900">Reports &amp; Analytics</h1>
+          <p className="mt-1 text-sm text-slate-500">
+            Live data — submissions, revenue, DOI, user activity · Generated {new Date().toLocaleDateString()}
+          </p>
+        </div>
+        <div className="no-print flex gap-2">
+          {activeTab === "analytics" ? (
+            <>
+              <button type="button" onClick={() => void load()}
+                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                Refresh
+              </button>
+              <button type="button" onClick={() => downloadExcel(data)}
+                className="inline-flex items-center gap-2 rounded-lg border border-green-300 bg-white px-4 py-2 text-sm font-medium text-green-700 hover:bg-green-50">
+                <FileSpreadsheet className="h-4 w-4" />
+                Export Excel (CSV)
+              </button>
+              <button type="button" onClick={handlePrint}
+                className="inline-flex items-center gap-2 rounded-lg bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700">
+                <Printer className="h-4 w-4" />
+                Download PDF
+              </button>
+            </>
+          ) : (
+            <>
+              <select
+                value={activityDays}
+                onChange={(e) => setActivityDays(Number(e.target.value))}
+                className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700">
+                <option value={7}>Last 7 days</option>
+                <option value={30}>Last 30 days</option>
+                <option value={60}>Last 60 days</option>
+                <option value={90}>Last 90 days</option>
+              </select>
+              <button type="button" onClick={() => void loadActivity(activityDays)}
+                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
+                Refresh
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1 w-fit">
+        {([["analytics", "Analytics", FileText], ["activity", "User Activity", Activity]] as const).map(([id, label, Icon]) => (
+          <button key={id} type="button"
+            onClick={() => setActiveTab(id)}
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors ${
+              activeTab === id
+                ? "bg-white text-slate-900 shadow-sm"
+                : "text-slate-500 hover:text-slate-700"
+            }`}>
+            <Icon className="h-4 w-4" />
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {/* Activity tab */}
+      {activeTab === "activity" && (
+        activityLoading
+          ? <div className="flex items-center justify-center py-16"><Loader2 className="h-8 w-8 animate-spin text-green-600" /></div>
+          : activityData
+            ? <ActivityTab activityData={activityData} />
+            : <p className="text-sm text-slate-400 py-8 text-center">No activity data</p>
       )}
-      {resendFor && <ResendMailDialog article={resendFor} onClose={() => setResendFor(null)} />}
+
+      {/* Analytics tab */}
+      {activeTab === "analytics" && <>
+
+      {/* KPI cards */}
+      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <StatCard title="Total submissions" value={String(summary.totalSubmissions)}
+          sub={`${summary.published} published`} icon={FileText} accent="green" />
+        <StatCard title="Under review" value={String(summary.underReview)}
+          sub={`${summary.accepted} accepted`} icon={BookOpen} accent="blue" />
+        <StatCard title="Revenue (paid)" value={usdFmt}
+          sub={inrFmt} icon={DollarSign} accent="teal" />
+        <StatCard title="DOI &amp; invoices" value={`${summary.mintedDoi} minted`}
+          sub={`${summary.pendingDoi} DOI pending · ${summary.pendingInvoices} invoices pending`}
+          icon={Hash} accent="amber" />
+      </div>
+
+      {/* Monthly charts */}
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ChartCard title="Submissions trend" subtitle="New vs published — last 6 months">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data.monthlySubmissions} barGap={4}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+              <Tooltip />
+              <Legend />
+              <Bar dataKey="submissions" name="New" fill="#3b82f6" radius={[4,4,0,0]} />
+              <Bar dataKey="published"   name="Published" fill="#16a34a" radius={[4,4,0,0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        <ChartCard title="Revenue trend" subtitle="Paid APC — last 6 months">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={data.monthlyRevenue}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis dataKey="month" tick={{ fontSize: 11 }} />
+              <YAxis tick={{ fontSize: 11 }} />
+              <Tooltip />
+              <Legend />
+              <Line type="monotone" dataKey="usd" name="USD ($)" stroke="#16a34a" strokeWidth={2} dot={{ r: 4 }} />
+              <Line type="monotone" dataKey="inr" name="INR (₹)" stroke="#0d9488" strokeWidth={2} dot={{ r: 4 }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </ChartCard>
+      </div>
+
+      {/* Status + Journal + Invoice charts */}
+      <div className="grid gap-6 lg:grid-cols-3">
+        <ChartCard title="By status" subtitle="All submissions">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Pie data={statusPie} dataKey="value" nameKey="name"
+                cx="50%" cy="50%" outerRadius={95} innerRadius={30}
+                label={({ name, percent }) =>
+                  `${String(name).slice(0,6)} ${((percent as number) * 100).toFixed(0)}%`
+                }
+                labelLine={false}
+              >
+                {statusPie.map((entry, i) => (
+                  <Cell key={entry.name} fill={entry.fill || PIE_FALLBACK[i % PIE_FALLBACK.length]!} />
+                ))}
+              </Pie>
+              <Tooltip />
+              <Legend iconSize={10} wrapperStyle={{ fontSize: 11 }} />
+            </PieChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        <ChartCard title="By journal" subtitle="All submissions">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data.submissionsByJournal} layout="vertical" margin={{ left: 4, right: 20 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis type="number" allowDecimals={false} tick={{ fontSize: 11 }} />
+              <YAxis type="category" dataKey="label" width={64} tick={{ fontSize: 10 }} />
+              <Tooltip />
+              <Bar dataKey="count" name="Submissions" fill="#16a34a" radius={[0,4,4,0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </ChartCard>
+
+        <ChartCard title="Invoice status" subtitle="All time">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={data.paymentsByStatus}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis dataKey="label" tick={{ fontSize: 11 }} />
+              <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+              <Tooltip />
+              <Bar dataKey="count" name="Invoices" fill="#059669" radius={[4,4,0,0]} />
+            </BarChart>
+          </ResponsiveContainer>
+        </ChartCard>
+      </div>
+
+      {/* Summary table — printable */}
+      <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden print:shadow-none">
+        <div className="border-b border-slate-100 px-5 py-3 flex items-center justify-between">
+          <h3 className="font-semibold text-slate-800">Summary breakdown</h3>
+          <span className="text-xs text-slate-400">{new Date().toLocaleDateString()}</span>
+        </div>
+        <div className="grid gap-px bg-slate-100 sm:grid-cols-2 lg:grid-cols-4">
+          {[
+            { label: "Pending",          value: summary.pending },
+            { label: "Under review",     value: summary.underReview },
+            { label: "Accepted",         value: summary.accepted },
+            { label: "Rejected",         value: summary.rejected },
+            { label: "Published",        value: summary.published },
+            { label: "Paid invoices",    value: summary.paidInvoices },
+            { label: "Pending invoices", value: summary.pendingInvoices },
+            { label: "DOI minted",       value: summary.mintedDoi }
+          ].map((r) => (
+            <div key={r.label} className="bg-white px-5 py-4">
+              <p className="text-xs text-slate-500">{r.label}</p>
+              <p className="mt-1 text-2xl font-bold text-slate-900">{r.value}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Monthly data tables — visible in print */}
+      <div className="grid gap-6 lg:grid-cols-2 print:grid-cols-2">
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden print:shadow-none">
+          <div className="border-b border-slate-100 px-5 py-3">
+            <h3 className="font-semibold text-slate-800">Monthly submissions</h3>
+          </div>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <th className="px-4 py-2 text-left">Month</th>
+                <th className="px-4 py-2 text-right">New</th>
+                <th className="px-4 py-2 text-right">Published</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.monthlySubmissions.map((m) => (
+                <tr key={m.month} className="border-t border-slate-100">
+                  <td className="px-4 py-2 text-slate-700">{m.month}</td>
+                  <td className="px-4 py-2 text-right font-medium text-blue-700">{m.submissions}</td>
+                  <td className="px-4 py-2 text-right font-medium text-green-700">{m.published}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden print:shadow-none">
+          <div className="border-b border-slate-100 px-5 py-3">
+            <h3 className="font-semibold text-slate-800">Monthly revenue</h3>
+          </div>
+          <table className="w-full text-sm">
+            <thead>
+              <tr className="bg-slate-50 text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <th className="px-4 py-2 text-left">Month</th>
+                <th className="px-4 py-2 text-right">USD</th>
+                <th className="px-4 py-2 text-right">INR</th>
+              </tr>
+            </thead>
+            <tbody>
+              {data.monthlyRevenue.map((m) => (
+                <tr key={m.month} className="border-t border-slate-100">
+                  <td className="px-4 py-2 text-slate-700">{m.month}</td>
+                  <td className="px-4 py-2 text-right font-medium text-green-700">${m.usd.toFixed(2)}</td>
+                  <td className="px-4 py-2 text-right font-medium text-teal-700">₹{m.inr.toLocaleString("en-IN")}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      </> /* end analytics tab */}
+
     </section>
   );
 };
