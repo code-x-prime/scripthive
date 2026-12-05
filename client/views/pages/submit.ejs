@@ -570,7 +570,6 @@
             <div class="form-group full">
               <input type="text" id="paper-title" name="paper_title" class="form-control" placeholder=" " required>
               <label for="paper-title" class="form-label">Paper Title *</label>
-              <div id="title-taken-warning" role="alert" style="display:none;margin-top:10px;padding:14px 16px;border:2px solid #dc2626;border-radius:10px;background:#fef2f2;color:#991b1b;font-size:1.05rem;font-weight:600;line-height:1.5;"></div>
             </div>
             <div class="form-group full" id="authors-container">
               <div style="font-weight: 600; color: var(--text-dark); margin-bottom: 10px; font-size: 0.95rem;">Author Names <span style="color:var(--brand-danger);">*</span></div>
@@ -685,6 +684,42 @@
 </div>
 
 <!-- Animation & Logic Scripts -->
+<div id="already-submitted" role="alertdialog" style="display:none;position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,0.65);align-items:flex-start;justify-content:center;overflow-y:auto;padding:32px 16px;">
+  <div style="width:100%;max-width:760px;background:#fff;border-radius:20px;overflow:hidden;display:flex;flex-wrap:wrap;text-align:center;margin:auto;">
+    <div style="flex:1 1 300px;background:#fdeaee;padding:36px 24px;">
+      <div style="font-size:4rem;line-height:1;color:#e11d2e;">&#10006;</div>
+      <h2 style="color:#e11d2e;margin:14px 0 18px;">Submission Failed!</h2>
+      <div style="background:#fbdbe2;border-radius:12px;padding:16px;">
+        <div style="font-weight:800;color:#e11d2e;margin-bottom:6px;">&#9888; Manuscript Already Submitted</div>
+        <div data-field="message" style="color:#0b2461;"></div>
+      </div>
+      <p style="margin:18px 0;color:#0b2461;">Need help? Contact us at<br><a href="mailto:info@scripthive.org" style="color:#e11d2e;font-weight:700;">info@scripthive.org</a></p>
+      <button type="button" id="already-submitted-close" class="sub-btn-outline">Close</button>
+    </div>
+    <div style="flex:1 1 340px;padding:24px;display:flex;flex-direction:column;gap:12px;">
+      <div style="border:1px dashed #f4a9b6;border-radius:12px;background:#fdeaee;padding:16px;">
+        <div style="font-size:0.8rem;font-weight:800;color:#e11d2e;">TRACKING ID</div>
+        <div data-field="submissionId" style="font-size:1.4rem;font-weight:800;color:#0f172a;"></div>
+        <div style="color:#e11d2e;">Status: <strong>Already Submitted</strong></div>
+        <div style="margin-top:10px;color:#0f172a;">Current Status: <strong data-field="status" style="background:#fbdbe2;color:#e11d2e;border-radius:20px;padding:3px 12px;"></strong></div>
+      </div>
+        <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
+          <div style="font-size:0.75rem;font-weight:700;color:#3b6fb6;">PAPER TITLE</div>
+          <div data-field="title" style="font-weight:600;color:#0b2461;"></div>
+        </div>
+        <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
+          <div style="font-size:0.75rem;font-weight:700;color:#3b6fb6;">JOURNAL</div>
+          <div data-field="journal" style="font-weight:600;color:#0b2461;"></div>
+        </div>
+        <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
+          <div style="font-size:0.75rem;font-weight:700;color:#3b6fb6;">AUTHOR DETAILS</div>
+          <div style="color:#0b2461;">Name : <strong data-field="authorName"></strong></div>
+          <div data-field="affiliation" style="font-size:0.9rem;color:#0b2461;"></div>
+        </div>
+    </div>
+  </div>
+</div>
+
 <script>
   document.addEventListener('DOMContentLoaded', function () {
 
@@ -1105,29 +1140,6 @@
     // AJAX Form submission
     const form = document.getElementById('paper-submit-form');
     const submitButton = form ? form.querySelector('.submit-btn') : null;
-    // Warn as soon as the typed paper title is already taken
-    const titleInput = document.getElementById('paper-title');
-    const titleWarning = document.getElementById('title-taken-warning');
-    let titleCheckTimer = null;
-    let titleTakenText = '';
-    titleInput.addEventListener('input', function () {
-      clearTimeout(titleCheckTimer);
-      titleTakenText = '';
-      titleWarning.style.display = 'none';
-      const value = titleInput.value.trim();
-      if (value.length < 4) return;
-      titleCheckTimer = setTimeout(async function () {
-        try {
-          const r = await fetch('/check-title?title=' + encodeURIComponent(value));
-          const data = await r.json();
-          if (titleInput.value.trim() !== value || !data.taken) return;
-          titleTakenText = data.message;
-          titleWarning.textContent = '⚠ ' + data.message;
-          titleWarning.style.display = 'block';
-        } catch (_) { /* the server checks again on submit */ }
-      }, 500);
-    });
-
     // Extra email rows, sent as CC
     const ccList = document.getElementById('cc-email-list');
     const ccButton = document.getElementById('add-cc-btn');
@@ -1145,6 +1157,26 @@
       ccList.appendChild(row);
       row.querySelector('input').focus();
       refreshCc();
+    });
+
+    // "Submission Failed" card for a manuscript that is already on file
+    function showAlreadySubmitted(info) {
+      const statusLabels = { Pending: 'Submitted', UnderReview: 'Under Review', Revision: 'Revision Required' };
+      const box = document.getElementById('already-submitted');
+      const set = (field, text) => { box.querySelector('[data-field="' + field + '"]').textContent = text; };
+      set('message', info.own
+        ? 'You have already submitted this manuscript for review.'
+        : 'This manuscript has already been submitted by ' + info.authorName + '.');
+      set('submissionId', info.submissionId);
+      set('status', statusLabels[info.status] || info.status);
+      set('title', info.title);
+      set('journal', info.journal);
+      set('authorName', info.authorName);
+      set('affiliation', info.affiliation ? 'Affiliation : ' + info.affiliation : '');
+      box.style.display = 'flex';
+    }
+    document.getElementById('already-submitted-close').addEventListener('click', function () {
+      document.getElementById('already-submitted').style.display = 'none';
     });
 
     let _submitting = false; // guard against double submit
@@ -1172,10 +1204,6 @@
           return;
         }
 
-        if (titleTakenText) {
-          showError(titleTakenText);
-          return;
-        }
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
         const badCc = Array.from(ccList.querySelectorAll('input')).find((i) => i.value.trim() && !emailRegex.test(i.value.trim()));
@@ -1348,7 +1376,8 @@
           } else {
             const errMsg = response.message || 'Failed to submit manuscript. Please try again.';
             const errDetail = xhr.status !== 200 ? `HTTP ${xhr.status}` : undefined;
-            showError(errMsg, errDetail);
+            if (response.existing) showAlreadySubmitted(response.existing);
+            else showError(errMsg, errDetail);
             _submitting = false; // allow retry on error
             setSubmittingState(false);
           }

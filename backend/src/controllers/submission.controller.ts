@@ -1,5 +1,5 @@
 import { loadCcEmails, parseCcEmails, saveCcEmails } from "../utils/ccEmails.js";
-import { findTitleOwner, normalizeTitle, TitleTakenError, titleTakenMessage } from "../utils/duplicateTitle.js";
+import { alreadySubmittedDetails, findTitleOwner, normalizeTitle, TitleTakenError, titleTakenMessage } from "../utils/duplicateTitle.js";
 import type { Request, Response } from "express";
 import { Prisma } from "@prisma/client";
 import path from "node:path";
@@ -63,7 +63,7 @@ export const updatePublishedArticle = async (req: Request, res: Response): Promi
   res.json(updated);
 };
 
-/** Public: tells the submit forms whether a paper title is already taken. */
+/** Admin form: tells whether a paper title is already taken. */
 export const checkTitle = async (req: Request, res: Response): Promise<void> => {
   const owner = await findTitleOwner(String(req.query.title ?? ""));
   res.json(
@@ -162,7 +162,7 @@ export const createSubmission = async (req: Request, res: Response): Promise<voi
   });
   } catch (err) {
     if (err instanceof TitleTakenError) {
-      res.status(409).json({ message: err.message, titleTaken: true });
+      res.status(409).json({ message: err.message, titleTaken: true, existing: alreadySubmittedDetails(err.owner, authorEmail) });
       return;
     }
     throw err;
@@ -172,7 +172,13 @@ export const createSubmission = async (req: Request, res: Response): Promise<voi
   if (!duplicate) await saveCcEmails(created.id, ccEmails);
 
   if (duplicate) {
-    res.json({ id: created.id, submissionId: created.id, _duplicate: true });
+    // Same paper sent again moments later: report it as already submitted.
+    const owner = await findTitleOwner(created.title);
+    res.status(409).json({
+      message: "You have already submitted this manuscript.",
+      titleTaken: true,
+      existing: owner ? alreadySubmittedDetails(owner, authorEmail) : undefined
+    });
     return;
   }
   try {

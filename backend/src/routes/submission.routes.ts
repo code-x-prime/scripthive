@@ -34,7 +34,7 @@ submissionRouter.post("/:id/resend-mail", requireAuth, requirePermission("submis
 submissionRouter.patch("/:id/published", requireAuth, requirePermission("submissions", "write"), updatePublishedArticle);
 submissionRouter.post("/", upload.single("manuscript"), createSubmission);
 submissionRouter.get("/track/:id", trackSubmission);
-submissionRouter.get("/check-title", checkTitle);
+submissionRouter.get("/check-title", requireAuth, requirePermission("submissions", "write"), checkTitle);
 submissionRouter.get("/", requireAuth, requirePermission("submissions", "read"), listSubmissions);
 submissionRouter.put("/bulk-status", requireAuth, requirePermission("submissions", "approve"), bulkUpdateStatus);
 submissionRouter.get(
