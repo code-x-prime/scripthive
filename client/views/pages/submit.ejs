@@ -714,7 +714,6 @@
         <div style="border:1px solid #e2e8f0;border-radius:12px;padding:12px;">
           <div style="font-size:0.75rem;font-weight:700;color:#3b6fb6;">AUTHOR DETAILS</div>
           <div style="color:#0b2461;">Name : <strong data-field="authorName"></strong></div>
-          <div data-field="affiliation" style="font-size:0.9rem;color:#0b2461;"></div>
         </div>
     </div>
   </div>
@@ -1172,7 +1171,6 @@
       set('title', info.title);
       set('journal', info.journal);
       set('authorName', info.authorName);
-      set('affiliation', info.affiliation ? 'Affiliation : ' + info.affiliation : '');
       box.style.display = 'flex';
     }
     document.getElementById('already-submitted-close').addEventListener('click', function () {
@@ -1218,6 +1216,11 @@
 
         if (!fileInput.files || fileInput.files.length === 0) {
           showError('Please upload your manuscript file (.pdf, .doc, or .docx).');
+          return;
+        }
+
+        if (fileInput.files[0].size > 10 * 1024 * 1024) {
+          showError('The selected manuscript is larger than 10 MB. Please upload a smaller file.');
           return;
         }
 

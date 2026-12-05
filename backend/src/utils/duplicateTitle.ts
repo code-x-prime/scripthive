@@ -43,8 +43,7 @@ export const alreadySubmittedDetails = (owner: TitleOwner, submitterEmail: strin
   status: owner.status,
   title: owner.title,
   journal: owner.journalName ? `${owner.journalName} (${owner.journalId})` : owner.journalId,
-  authorName: owner.authorName,
-  affiliation: [owner.affiliations, owner.country].filter(Boolean).join(", ")
+  authorName: owner.authorName
 });
 
 export class TitleTakenError extends Error {
