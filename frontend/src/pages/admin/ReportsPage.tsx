@@ -761,13 +761,6 @@ export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: Reports
                       </div>
                       <p className="font-semibold text-slate-800 line-clamp-2">{art.title}</p>
                       <p className="mt-0.5 text-xs text-slate-500">{art.authorName}{art.coAuthors ? `, ${art.coAuthors}` : ""}</p>
-                      {art.keywords && <p className="mt-1 text-xs text-slate-400 line-clamp-1">🏷 {art.keywords}</p>}
-                      {art.pdfPublicPath && (
-                        <a href={art.pdfPublicPath} target="_blank" rel="noreferrer"
-                          className="mt-1 inline-flex items-center gap-1 text-xs text-blue-600 hover:underline">
-                          <Download size={11} /> PDF
-                        </a>
-                      )}
                     </div>
                     <div className="flex flex-col gap-1.5 shrink-0">
                       <button type="button"
