@@ -274,7 +274,7 @@ export const PaymentsPage = () => {
             {isCompleted ? "Paid invoices and settled APC records." : "Draft and pending invoices."}
           </p>
           <p className="mt-2 text-xs text-gray-500">
-            Current APC rates: ${apcRates.usd.toLocaleString("en-US")} (USD · PayPal) · ₹
+            Current APC rates: ${apcRates.usd.toLocaleString("en-US")} (USD · Razorpay) · ₹
             {apcRates.inr.toLocaleString("en-IN")} (INR · Razorpay / SMEPay). Change in Settings → APC pricing.
           </p>
         </div>
@@ -394,7 +394,6 @@ export const PaymentsPage = () => {
           <option value="NEFT/RTGS">NEFT/RTGS</option>
           <option value="Cheque/DD">Cheque/DD</option>
           <option value="Razorpay">Razorpay</option>
-          <option value="PayPal">PayPal</option>
           <option value="SMEPay">SMEPay</option>
           <option value="Other">Other</option>
         </select>
@@ -691,7 +690,7 @@ export const PaymentsPage = () => {
                   onChange={(e) => onCurrencyChange(e.target.value)}
                   className="h-10 rounded-lg border border-gray-200 px-3 text-sm"
                 >
-                  <option value="USD">🇺🇸 USD (PayPal) — ${apcRates.usd}</option>
+                  <option value="USD">🇺🇸 USD (Razorpay) — ${apcRates.usd}</option>
                   <option value="INR">🇮🇳 INR (Razorpay / SMEPay) — ₹{apcRates.inr.toLocaleString("en-IN")}</option>
                 </select>
               </label>

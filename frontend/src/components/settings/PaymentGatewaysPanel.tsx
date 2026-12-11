@@ -4,6 +4,8 @@ import { CreditCard, IndianRupee, ShieldCheck, Wifi, WifiOff, Loader2 } from "lu
 import { settingsService } from "@/services/settings.service";
 import { apiJson } from "@/services/api";
 
+const SHOW_PAYPAL = false;
+
 type PgForm = {
   pg_razorpay_enabled: string;
   pg_razorpay_mode: string;
@@ -296,8 +298,8 @@ export const PaymentGatewaysPanel = () => {
         <TestConnectionButton gateway="smepay" testing={testing} testResults={testResults} onTest={testConnection} />
       </section>
 
-      {/* PayPal */}
-      <section className="space-y-4 rounded-xl border border-gray-200 p-4">
+      {/* PayPal: hidden for now (saved keys are kept); set SHOW_PAYPAL to true to bring it back */}
+      {SHOW_PAYPAL && <section className="space-y-4 rounded-xl border border-gray-200 p-4">
         <div className="flex items-center gap-2">
           <CreditCard className="h-5 w-5 text-blue-700" />
           <h2 className="font-semibold text-gray-900">PayPal (USD)</h2>
@@ -325,7 +327,7 @@ export const PaymentGatewaysPanel = () => {
             className="h-10 rounded-lg border border-gray-200 px-3 font-mono text-sm" />
         </label>
         <TestConnectionButton gateway="paypal" testing={testing} testResults={testResults} onTest={testConnection} />
-      </section>
+      </section>}
 
       <button type="button" disabled={saving} onClick={() => void save()}
         className="w-full rounded-lg bg-green-600 py-2.5 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50 sm:w-auto sm:px-6">

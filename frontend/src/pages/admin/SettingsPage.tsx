@@ -142,7 +142,7 @@ export const SettingsPage = () => {
       <div className="space-y-1">
         <h1 className="font-heading text-3xl text-gray-900">Settings</h1>
         <p className="text-sm text-gray-500">
-          Configure APC prices, payment gateways (Razorpay, PhonePe, PayPal), DOI prefix, and media library.
+          Configure APC prices, payment gateways (Razorpay, PhonePe), DOI prefix, and media library.
         </p>
       </div>
 
@@ -273,7 +273,7 @@ export const SettingsPage = () => {
               <div className="rounded-xl border border-green-100 bg-green-50/60 p-4">
                 <div className="flex items-center gap-2 text-green-800">
                   <DollarSign className="h-5 w-5" />
-                  <span className="text-xs font-semibold uppercase tracking-wide">USD · PayPal</span>
+                  <span className="text-xs font-semibold uppercase tracking-wide">USD · Razorpay</span>
                 </div>
                 <p className="mt-3 font-mono text-2xl font-semibold text-gray-900">{formatUsd(previewRates.usd)}</p>
                 <p className="mt-1 text-xs text-gray-500">International authors & non-India submissions</p>
