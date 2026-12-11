@@ -16,13 +16,14 @@ async function getClient(): Promise<Razorpay> {
 export const createRazorpayOrder = async (
   invoiceId: string,
   amountInPaise: number,
-  submissionId?: string
+  submissionId?: string,
+  currency = "INR"
 ): Promise<{ orderId: string; amount: number; currency: string; keyId: string }> => {
   const cfg = await resolvePaymentConfig();
   const razorpay = await getClient();
   const order = await razorpay.orders.create({
     amount: amountInPaise,
-    currency: "INR",
+    currency: currency.toUpperCase(),
     receipt: submissionId ?? invoiceId,
     notes: {
       submission_id: submissionId ?? "",

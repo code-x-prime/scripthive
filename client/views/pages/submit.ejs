@@ -1323,7 +1323,7 @@
                   if (_pgConfig && _pgConfig.smepay && _pgConfig.smepay.enabled) gateways.push({key:'smepay', label:'UPI / SMEPay', sub:'PhonePe, GPay, UPI'});
                   if (_pgConfig && _pgConfig.razorpay && _pgConfig.razorpay.enabled) gateways.push({key:'razorpay', label:'Card / Net Banking', sub:'Razorpay'});
                 } else {
-                  if (_pgConfig && _pgConfig.paypal && _pgConfig.paypal.enabled) gateways.push({key:'paypal', label:'PayPal', sub:'International · USD'});
+                  if (_pgConfig && _pgConfig.razorpay && _pgConfig.razorpay.enabled) gateways.push({key:'razorpay', label:'Card / Net Banking', sub:'Razorpay · USD'});
                 }
                 gateways.forEach(function(gw, i) {
                   var btn = document.createElement('button');

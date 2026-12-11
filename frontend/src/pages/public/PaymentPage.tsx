@@ -139,9 +139,10 @@ export const PaymentPage = () => {
     );
   }
 
-  const showRazorpay = cur === "INR" && !!(payConfig?.razorpay.enabled) && (inrProvider === "razorpay" || !payConfig?.smepay.enabled);
+  // International (USD) invoices are paid through Razorpay too while PayPal is unavailable.
+  const showRazorpay = !!(payConfig?.razorpay.enabled) && (cur !== "INR" || inrProvider === "razorpay" || !payConfig?.smepay.enabled);
   const showSmepay   = cur === "INR" && !!(payConfig?.smepay.enabled)   && (inrProvider === "smepay"   || !payConfig?.razorpay.enabled);
-  const showPayPal   = cur === "USD" && !!(payConfig?.paypal.enabled);
+  const showPayPal   = false; // PayPal switched off for now
 
   const fmtAmt = (n: number) => n.toLocaleString(cur === "INR" ? "en-IN" : "en-US", {
     minimumFractionDigits: cur === "INR" ? 0 : 2,
@@ -276,8 +277,8 @@ export const PaymentPage = () => {
             {cur === "INR" && !showRazorpay && !showSmepay && (
               <p className="text-sm text-amber-700 text-center">No INR gateway configured. Add keys in Admin → Settings.</p>
             )}
-            {cur === "USD" && !showPayPal && (
-              <p className="text-sm text-amber-700 text-center">PayPal not configured. Contact journal office.</p>
+            {cur !== "INR" && !showRazorpay && (
+              <p className="text-sm text-amber-700 text-center">Online payment is not available right now. Contact journal office.</p>
             )}
           </div>
         </div>

@@ -67,7 +67,7 @@ export const RazorpayButton = ({ invoiceId, razorpayKeyId, onSuccess, onError }:
       const orderJson = (await orderRes.json()) as {
         status?: string;
         message?: string;
-        data?: { orderId: string; amount: number; keyId?: string };
+        data?: { orderId: string; amount: number; currency?: string; keyId?: string };
       };
       if (!orderRes.ok || !orderJson.data) {
         throw new Error(orderJson.message ?? "Could not create Razorpay order");
@@ -78,7 +78,7 @@ export const RazorpayButton = ({ invoiceId, razorpayKeyId, onSuccess, onError }:
       const razorpay = new window.Razorpay({
         key,
         amount: orderJson.data.amount,
-        currency: "INR",
+        currency: orderJson.data.currency ?? "INR",
         name: "ScriptHive Publication ",
         description: `Invoice ${invoiceId}`,
         order_id: orderJson.data.orderId,
