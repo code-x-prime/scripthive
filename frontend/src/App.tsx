@@ -34,13 +34,7 @@ import { UserManagePage } from "./pages/admin/UserManagePage";
 import { SettingsPage } from "./pages/admin/SettingsPage";
 import { ContactQueriesPage } from "./pages/admin/ContactQueriesPage";
 import { MediaPage } from "./pages/admin/MediaPage";
-import { SubmitPage } from "./pages/public/SubmitPage";
-import { SubmissionSuccessPage } from "./pages/public/SubmissionSuccessPage";
 import { TrackSubmissionPage } from "./pages/public/TrackSubmissionPage";
-import { JournalsPage } from "./pages/public/JournalsPage";
-import { JournalDetailPage } from "./pages/public/JournalDetailPage";
-import { ArchivePage } from "./pages/public/ArchivePage";
-import { ArticlePage } from "./pages/public/ArticlePage";
 import { PaymentPage } from "./pages/public/PaymentPage";
 
 const App = () => (
@@ -50,19 +44,12 @@ const App = () => (
       <AppProvider>
         <Routes>
           <Route path="/" element={<AdminLoginPage />} />
-          <Route path="/submit" element={<SubmitPage />} />
-          <Route path="/submit/success" element={<SubmissionSuccessPage />} />
-          <Route path="/journals" element={<JournalsPage />} />
+          {/* The public website lives on scripthive.org; this domain only serves login, payment and tracking links. */}
+          <Route path="/submit/*" element={<Navigate to="/admin/login" replace />} />
+          <Route path="/journals/*" element={<Navigate to="/admin/login" replace />} />
+          <Route path="/articles/*" element={<Navigate to="/admin/login" replace />} />
           <Route path="/track/:id" element={<TrackSubmissionPage />} />
           <Route path="/pay/:id" element={<PaymentPage />} />
-          <Route path="/journals/:code" element={<JournalDetailPage />} />
-          <Route path="/journals/:code/archive" element={<ArchivePage />} />
-          <Route path="/journals/:code/archive/:volumeIssueSlug" element={<ArchivePage />} />
-          <Route
-            path="/journals/:journalSlug/archive/:volumeIssueSlug/:articleSlug"
-            element={<ArticlePage />}
-          />
-          <Route path="/articles/:id" element={<Navigate to="/journals" replace />} />
 
           <Route path="/author/login" element={<AuthorLoginPage />} />
           <Route path="/author/register" element={<AuthorRegisterPage />} />
@@ -232,7 +219,7 @@ const App = () => (
               }
             />
 
-            <Route path="archives" element={<Navigate to="/journals" replace />} />
+            <Route path="archives" element={<Navigate to="/admin/dashboard" replace />} />
 
             <Route
               path="media"
