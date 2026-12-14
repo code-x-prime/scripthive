@@ -769,7 +769,7 @@ export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: Reports
             <div className="space-y-3">
               {filteredPublishedArticles.map((art: Submission) => (
                 <div key={art.id} className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-                  <div className="flex items-start justify-between gap-4">
+                  <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <span className="font-mono text-xs text-green-700">{art.id}</span>
@@ -779,7 +779,7 @@ export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: Reports
                       <p className="font-semibold text-slate-800 line-clamp-2">{art.title}</p>
                       <p className="mt-0.5 text-xs text-slate-500">{art.authorName}{art.coAuthors ? `, ${art.coAuthors}` : ""}</p>
                     </div>
-                    <div className="flex w-36 shrink-0 flex-col gap-1.5 [&>*]:justify-center">
+                    <div className="grid w-full shrink-0 grid-cols-2 gap-2 sm:grid-cols-3 md:w-[24rem] [&>*]:justify-center [&>*]:whitespace-nowrap">
                       <button type="button"
                         onClick={() => {
                           setEditingId(art.id);
