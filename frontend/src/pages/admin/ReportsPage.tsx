@@ -7,7 +7,7 @@ import {
   Line, LineChart, Pie, PieChart,
   ResponsiveContainer, Tooltip, XAxis, YAxis
 } from "recharts";
-import { BookOpen, DollarSign, FileSpreadsheet, FileText, Hash, Loader2, Printer, Activity, Upload, Users, X, Download, Check, Pencil, Mail } from "lucide-react";
+import { BookOpen, DollarSign, FileSpreadsheet, FileText, Hash, Loader2, Printer, Activity, Upload, Users, X, Download, Check, Pencil, Mail, Trash2 } from "lucide-react";
 import { ResendMailDialog } from "@/components/admin/ResendMailDialog";
 import { reportsService, type ReportsPayload, type ActivityPayload, type UserActivitySummary, type AuditLogEntry } from "@/services/reports.service";
 import { apiFetch, apiJson } from "@/services/api";
@@ -592,6 +592,23 @@ export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: Reports
   const [publishedDateTo, setPublishedDateTo] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [resendFor, setResendFor] = useState<Submission | null>(null);
+  const [deleteFor, setDeleteFor] = useState<Submission | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const deleteArticle = async () => {
+    if (!deleteFor) return;
+    setDeleting(true);
+    try {
+      await apiJson(`/submissions/${encodeURIComponent(deleteFor.id)}`, { method: "DELETE" });
+      setPublishedArticles((list) => list.filter((a) => a.id !== deleteFor.id));
+      setDeleteFor(null);
+      toast.success("Article deleted");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Delete failed");
+    } finally {
+      setDeleting(false);
+    }
+  };
   const [editForm, setEditForm] = useState<{ title: string; authorName: string; coAuthors: string; abstract: string; keywords: string; pdfPublicPath: string; country: string; affiliations: string; pageStart: string; pageEnd: string; slug: string; }>({ title: "", authorName: "", coAuthors: "", abstract: "", keywords: "", pdfPublicPath: "", country: "", affiliations: "", pageStart: "", pageEnd: "", slug: "" });
   const joditConfig = useMemo(() => ({ height: 220, toolbarAdaptive: false, buttons: "bold,italic,underline,|,ul,ol,|,link,|,source", statusbar: false, showCharsCounter: false, showWordsCounter: false, showXPathInStatusbar: false }), []);
   const [saving, setSaving] = useState(false);
@@ -762,7 +779,7 @@ export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: Reports
                       <p className="font-semibold text-slate-800 line-clamp-2">{art.title}</p>
                       <p className="mt-0.5 text-xs text-slate-500">{art.authorName}{art.coAuthors ? `, ${art.coAuthors}` : ""}</p>
                     </div>
-                    <div className="flex flex-col gap-1.5 shrink-0">
+                    <div className="flex w-36 shrink-0 flex-col gap-1.5 [&>*]:justify-center">
                       <button type="button"
                         onClick={() => {
                           setEditingId(art.id);
@@ -803,6 +820,10 @@ export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: Reports
                       <button type="button" onClick={() => setResendFor(art)}
                         className="inline-flex items-center gap-1 rounded-lg border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs text-violet-700 hover:bg-violet-100">
                         <Mail size={12} /> Resend Mail
+                      </button>
+                      <button type="button" onClick={() => setDeleteFor(art)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs text-red-700 hover:bg-red-100">
+                        <Trash2 size={12} /> Delete
                       </button>
                     </div>
                   </div>
@@ -902,6 +923,26 @@ export const ReportsPage = ({ initialTab = "analytics" }: { initialTab?: Reports
           )}
         </div>
         {resendFor && <ResendMailDialog article={resendFor} onClose={() => setResendFor(null)} />}
+        {deleteFor && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+            <div role="alertdialog" aria-modal="true" className="w-full max-w-md rounded-xl bg-white p-5 shadow-xl">
+              <h3 className="text-base font-semibold text-slate-800">Delete this article?</h3>
+              <p className="mt-2 text-sm text-slate-600">{deleteFor.title}</p>
+              <p className="mt-1 font-mono text-xs text-slate-400">{deleteFor.id}</p>
+              <p className="mt-3 text-sm text-red-600">It will be removed permanently and cannot be restored.</p>
+              <div className="mt-5 flex justify-end gap-2">
+                <button type="button" disabled={deleting} onClick={() => setDeleteFor(null)}
+                  className="rounded-lg border border-slate-200 px-5 py-2 text-sm text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+                  No
+                </button>
+                <button type="button" disabled={deleting} onClick={() => void deleteArticle()}
+                  className="rounded-lg bg-red-600 px-5 py-2 text-sm font-medium text-white hover:bg-red-700 disabled:opacity-50">
+                  {deleting ? "Deleting…" : "Yes, delete"}
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </section>
     );
   }

@@ -408,7 +408,13 @@ export const updateReviewNotes = async (req: Request, res: Response): Promise<vo
 };
 
 export const deleteSubmission = async (req: Request, res: Response): Promise<void> => {
-  await prisma.submission.delete({ where: { id: String(req.params.id) } });
+  const id = String(req.params.id);
+  // The DOI record would block the delete. Invoices are kept as payment history, only unlinked.
+  await prisma.$transaction([
+    prisma.doiRecord.deleteMany({ where: { submissionId: id } }),
+    prisma.invoice.updateMany({ where: { submissionId: id }, data: { submissionId: null } }),
+    prisma.submission.delete({ where: { id } })
+  ]);
   res.json({ message: "Deleted" });
 };
 
