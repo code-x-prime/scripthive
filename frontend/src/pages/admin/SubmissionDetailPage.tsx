@@ -327,6 +327,34 @@ export const SubmissionDetailPage = () => {
                   </dd>
                 </div>
               ) : null}
+              {row.details?.designation ? (
+                <div>
+                  <dt className="text-xs font-medium text-gray-500">Designation</dt>
+                  <dd className="mt-1 text-gray-900">{row.details.designation}</dd>
+                </div>
+              ) : null}
+              {row.details?.researchArea ? (
+                <div>
+                  <dt className="text-xs font-medium text-gray-500">Subject / Research area</dt>
+                  <dd className="mt-1 text-gray-900">{row.details.researchArea}</dd>
+                </div>
+              ) : null}
+              {row.details?.coAuthors.length ? (
+                <div className="sm:col-span-2">
+                  <dt className="text-xs font-medium text-gray-500">Co-author details</dt>
+                  {row.details.coAuthors.map((c, i) => (
+                    <dd key={i} className="mt-1 break-words text-gray-900">
+                      {[c.name, c.designation, c.university, c.phone, c.email].filter(Boolean).join(" · ")}
+                    </dd>
+                  ))}
+                </div>
+              ) : null}
+              {row.details?.editorMessage ? (
+                <div className="sm:col-span-2">
+                  <dt className="text-xs font-medium text-gray-500">Message for editor</dt>
+                  <dd className="mt-1 whitespace-pre-line break-words text-gray-900">{row.details.editorMessage}</dd>
+                </div>
+              ) : null}
             </dl>
           </Card>
 

@@ -131,6 +131,12 @@ export interface Submission {
   authorName: string;
   authorEmail: string;
   ccEmails?: string[];
+  details?: {
+    designation: string;
+    researchArea: string;
+    editorMessage: string;
+    coAuthors: { name: string; designation: string; university: string; phone: string; email: string }[];
+  } | null;
   authorPhone?: string | null;
   affiliations?: string | null;
   coAuthors?: string | null;

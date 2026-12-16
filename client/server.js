@@ -325,6 +325,21 @@ app.post('/submit-paper', submissionLimiter, (req, res) => {
             const keywords = req.body.keywords || '';
             const file = req.file;
 
+            // Fields of the detailed submit form
+            const designation = String(req.body.designation || '').trim();
+            const university = String(req.body.university || '').trim();
+            const researchArea = String(req.body.research_area || '').trim();
+            const editorMessage = String(req.body.editor_message || '').trim();
+            const otherType = String(req.body.other_article_type || '').trim();
+            const articleType = req.body.article_type === 'Other' && otherType
+                ? `Other (${otherType})`
+                : String(req.body.article_type || '').trim() || 'Research';
+            let coAuthors = [];
+            try {
+                const parsed = JSON.parse(req.body.co_authors || '[]');
+                if (Array.isArray(parsed)) coAuthors = parsed.filter((c) => c && String(c.name || '').trim());
+            } catch (e) { /* ignore a malformed list */ }
+
             // Basic Field Validations
             if (!author_name || !author_email || !journal || !paper_title) {
                 return res.status(400).json({ status: 'error', message: 'All marked fields (*) are required.' });
@@ -355,6 +370,12 @@ app.post('/submit-paper', submissionLimiter, (req, res) => {
                 authorsList.push(author_names.trim());
             }
 
+            // Commas separate names on certificates, so they are removed from inside a name
+            coAuthors.forEach((c) => {
+                const name = String(c.name).replace(/[,;]+/g, ' ').replace(/\s+/g, ' ').trim();
+                if (name && !authorsList.includes(name)) authorsList.push(name);
+            });
+
             // Forward to ScriptHive backend (PostgreSQL) — BLOCKING to get real submission ID
             let submissionId = null;
             let _backendForwardSuccess = false;
@@ -370,7 +391,9 @@ app.post('/submit-paper', submissionLimiter, (req, res) => {
                 if (authorsList.length > 1) fd.append('coAuthors', authorsList.slice(1).join('; '));
                 fd.append('abstract', abstract);
                 fd.append('keywords', keywords);
-                fd.append('articleType', 'Research');
+                fd.append('articleType', articleType);
+                if (university) fd.append('affiliations', university);
+                fd.append('details', JSON.stringify({ designation, researchArea, editorMessage, coAuthors }));
                 if (country) fd.append('country', country);
                 if (addons) fd.append('addons', typeof addons === 'string' ? addons : JSON.stringify(addons));
                 const fileBuffer = fs.readFileSync(file.path);

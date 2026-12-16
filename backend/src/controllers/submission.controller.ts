@@ -1,4 +1,5 @@
 import { loadCcEmails, parseCcEmails, saveCcEmails } from "../utils/ccEmails.js";
+import { loadSubmissionDetails, parseSubmissionDetails, saveSubmissionDetails, type SubmissionDetails } from "../utils/submissionDetails.js";
 import { pageClashMessage } from "../utils/pageClash.js";
 import { alreadySubmittedDetails, findTitleOwner, normalizeTitle, TitleTakenError, titleTakenMessage } from "../utils/duplicateTitle.js";
 import type { Request, Response } from "express";
@@ -87,6 +88,33 @@ export const checkTitle = async (req: Request, res: Response): Promise<void> => 
   );
 };
 
+const escapeHtml = (value: string) =>
+  value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+/** Rows of the admin alert for the answers of the detailed submit form. */
+const detailRows = (
+  submission: { authorPhone: string | null; affiliations: string | null; country: string | null; articleType: string },
+  details: SubmissionDetails | null
+) => {
+  const coAuthors = (details?.coAuthors ?? []).map((c) =>
+    [c.name, c.designation, c.university, c.phone, c.email].filter(Boolean).join(", ")
+  );
+  const rows: [string, string | null | undefined][] = [
+    ["Designation", details?.designation],
+    ["University/College", submission.affiliations],
+    ["Contact No", submission.authorPhone],
+    ["Country", submission.country],
+    ["Article Type", submission.articleType],
+    ["Research Area", details?.researchArea],
+    ["Co-Authors", coAuthors.join("\n")],
+    ["Message for Editor", details?.editorMessage]
+  ];
+  return rows
+    .filter(([, value]) => value)
+    .map(([label, value]) => `<tr><td style="padding:6px 12px;color:#555;vertical-align:top;">${label}</td><td style="padding:6px 12px;white-space:pre-line;">${escapeHtml(String(value))}</td></tr>`)
+    .join("");
+};
+
 export const createSubmission = async (req: Request, res: Response): Promise<void> => {
   const data = req.body as Record<string, string>;
   if (!data.journalId || !data.title || !data.authorName || !data.authorEmail) {
@@ -100,12 +128,13 @@ export const createSubmission = async (req: Request, res: Response): Promise<voi
   const authorName = String(data.authorName ?? "").trim();
   const authorPhone = String(data.authorPhone ?? "").trim();
   const country = String(data.country ?? "").trim();
-  const affiliations = String(data.affiliations ?? "").trim();
+  const affiliations = String(data.affiliations ?? "").replace(/[<>]/g, "").trim(); // shown as HTML in admin
   const coAuthors = String(data.coAuthors ?? "").trim();
   const abstract = String(data.abstract ?? "").trim();
   const keywords = String(data.keywords ?? "").trim();
   const duplicateWindowMs = 10 * 60 * 1000;
   const duplicateKey = normalizeTitle(title);
+  const details = parseSubmissionDetails(data.details);
 
   // Read the upload now: uploadToR2 deletes the temp file, and the admin alert attaches it.
   const manuscriptAttachment = req.file
@@ -183,7 +212,10 @@ export const createSubmission = async (req: Request, res: Response): Promise<voi
   }
   const { created, duplicate } = result;
   const ccEmails = parseCcEmails(data.ccEmails, created.authorEmail);
-  if (!duplicate) await saveCcEmails(created.id, ccEmails);
+  if (!duplicate) {
+    await saveCcEmails(created.id, ccEmails);
+    await saveSubmissionDetails(created.id, details);
+  }
 
   if (duplicate) {
     // Same paper sent again moments later: report it as already submitted.
@@ -215,6 +247,7 @@ export const createSubmission = async (req: Request, res: Response): Promise<voi
           ${ccEmails.length ? `<tr><td style="padding:6px 12px;color:#555;">CC Emails</td><td style="padding:6px 12px;">${ccEmails.join(", ")}</td></tr>` : ""}
           <tr><td style="padding:6px 12px;color:#555;">Title</td><td style="padding:6px 12px;">${created.title}</td></tr>
           <tr><td style="padding:6px 12px;color:#555;">Journal</td><td style="padding:6px 12px;">${created.journalId}</td></tr>
+          ${detailRows(created, details)}
           <tr><td style="padding:6px 12px;color:#555;">Submitted At</td><td style="padding:6px 12px;">${created.createdAt.toUTCString()}</td></tr>
         </table>
         <p style="margin-top:16px;color:#888;font-size:12px;">Replying to this email will go directly to the author.</p>
@@ -283,7 +316,7 @@ export const getSubmission = async (req: Request, res: Response): Promise<void> 
     res.status(404).json({ message: "Submission not found" });
     return;
   }
-  res.json({ ...row, ccEmails: await loadCcEmails(row.id) });
+  res.json({ ...row, ccEmails: await loadCcEmails(row.id), details: await loadSubmissionDetails(row.id) });
 };
 
 export const updateSubmissionStatus = async (req: Request, res: Response): Promise<void> => {

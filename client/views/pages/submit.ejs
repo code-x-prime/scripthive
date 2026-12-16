@@ -4,272 +4,145 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js" defer></script>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Outfit:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <style>
-  :root {
-    --primary: #2563eb;
-    --primary-dark: #1e40af;
-    --navy: #0f172a;
-    --gold: #fbbf24;
-    --gold-light: #fef08a;
-    --bg-light: #f8fafc;
-    --text-dark: #1e293b;
-    --text-muted: #64748b;
-    --glass-bg: rgba(255, 255, 255, 0.7);
-    --glass-border: rgba(255, 255, 255, 0.5);
-    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
-    --brand-shield: #10b981;
-    --brand-danger: #ef4444;
-  }
-
+  :root { --primary:#1d4ed8; --primary-dark:#1e40af; --navy:#0b192c; --gold:#fbbf24; --bg-light:#f8fafc; --text-dark:#1e293b; --text-muted:#64748b; --brand-shield:#10b981; --brand-danger:#e11d48; }
   html, body { overflow-x: hidden; max-width: 100vw; }
-  .submit-page {
-    background-color: var(--bg-light);
-    font-family: 'Inter', sans-serif;
-    overflow-x: hidden;
-    color: var(--text-dark);
-  }
+  .submit-page { background: var(--bg-light); font-family: 'Inter', sans-serif; color: var(--text-dark); }
+  .submit-page *, .submit-page *::before, .submit-page *::after { box-sizing: border-box; }
+  .submit-page h1, .submit-page h2, .submit-page h3 { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; margin: 0; }
+  .submit-page p { margin: 0; }
+  .ms-wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; width: 100%; }
 
-  .submit-page h1, .submit-page h2, .submit-page h3, .submit-page h4, .submit-page h5 {
-    font-family: 'Outfit', sans-serif;
-  }
+  .ms-hero { background: linear-gradient(135deg, #0b192c, #112544 55%, #172e54); color: #fff; padding: 130px 0 72px; }
+  .ms-crumb { font-size: .85rem; color: #cbd5e1; margin-bottom: 20px; }
+  .ms-crumb a { color: #cbd5e1; text-decoration: none; }
+  .ms-crumb strong { color: var(--gold); }
+  .ms-hero-text { max-width: 760px; }
+  .ms-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 30px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15); color: #fcd34d; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 16px; }
+  .submit-page .ms-hero h1 { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 800; line-height: 1.15; color: #fff; }
+  .ms-hero h1 span { background: linear-gradient(90deg, #fcd34d, #fbbf24, #67e8f9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .submit-page .ms-hero p { margin-top: 16px; color: #cbd5e1; font-size: 1.05rem; line-height: 1.65; }
+  .ms-hero p strong { color: #fff; }
+  .ms-trust { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+  .ms-trust span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15); font-size: .875rem; font-weight: 600; }
 
-  .section-title { font-size: 2.5rem; font-weight: 800; color: var(--text-dark); margin-bottom: 20px; text-align: center; }
-  .section-subtitle { font-size: 1.1rem; color: var(--text-muted); line-height: 1.6; max-width: 700px; margin: 0 auto 50px; text-align: center; }
+  .ms-wrap.ms-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: -28px; position: relative; z-index: 2; }
+  .ms-step { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(15,23,42,.06); }
+  .ms-step b { width: 40px; height: 40px; flex-shrink: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #eff6ff; color: var(--primary); }
+  .ms-step:nth-child(2) b { background: #fffbeb; color: #d97706; }
+  .ms-step:nth-child(3) b { background: #eef2ff; color: #4338ca; }
+  .ms-step:nth-child(4) b { background: #ecfdf5; color: #047857; }
+  .ms-step strong { display: block; font-size: .875rem; color: var(--navy); }
+  .ms-step small { font-size: .75rem; color: var(--text-muted); }
 
-  /* Hero Section matched to contact.ejs */
-  .submit-hero {
-    background: var(--navy);
-    color: white;
-    padding: 150px 20px 100px;
-    position: relative;
-    overflow: hidden;
-  }
+  .ms-wrap.ms-main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 32px; align-items: start; padding-top: 40px; padding-bottom: 56px; }
+  .ms-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; overflow: hidden; box-shadow: 0 2px 10px rgba(15,23,42,.05); }
+  .ms-card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 20px 32px; background: linear-gradient(90deg, #0b192c, #172e54); color: #fff; }
+  .submit-page .ms-card-head h2 { font-size: 1.4rem; font-weight: 700; color: #fff; }
+  .submit-page .ms-card-head p { font-size: .85rem; color: #cbd5e1; margin-top: 2px; }
+  .ms-req { color: var(--brand-danger); font-style: normal; font-weight: 700; }
+  .ms-card-head p em { color: var(--gold); font-style: normal; font-weight: 700; }
+  .ms-pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 30px; background: rgba(251,191,36,.15); border: 1px solid rgba(251,191,36,.3); color: #fcd34d; font-size: .75rem; font-weight: 600; }
+  .ms-form { padding: 32px; display: flex; flex-direction: column; gap: 32px; }
+  .ms-section-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #e2e8f0; padding-bottom: 12px; margin-bottom: 16px; }
+  .ms-section-head h3 { display: flex; align-items: center; gap: 10px; font-size: 1.05rem; font-weight: 700; color: var(--navy); }
+  .ms-num { width: 28px; height: 28px; flex-shrink: 0; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; background: var(--primary); color: #fff; font-size: .75rem; }
+  .ms-num.dark { background: var(--navy); }
+  .ms-hint { font-size: .7rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
 
-  .hero-mesh {
-    position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 0;
-    background: radial-gradient(circle at 20% 50%, rgba(37, 99, 235, 0.2) 0%, transparent 50%),
-                radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.15) 0%, transparent 50%);
-    animation: pulseMesh 10s infinite alternate;
-  }
+  .ms-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .ms-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+  .submit-page .ms-label { display: block; margin-bottom: 6px; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: #334155; }
+  .submit-page .form-control { display: block; width: 100%; margin: 0; padding: 10px 14px; font-family: inherit; font-size: .875rem; color: var(--text-dark); background: #fbfcfe; border: 1px solid #cbd5e1; border-radius: 12px; outline: none; transition: border-color .2s, box-shadow .2s, background .2s; }
+  .submit-page .form-control:focus { background: #fff; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(29,78,216,.15); }
+  .submit-page textarea.form-control { resize: vertical; }
+  .submit-page select.form-control { appearance: none; padding-right: 36px; cursor: pointer; }
+  .ms-select { position: relative; }
+  .ms-select > i { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: .75rem; color: var(--text-muted); pointer-events: none; }
 
-  @keyframes pulseMesh {
-    0% { transform: scale(1); opacity: 0.8; }
-    100% { transform: scale(1.1); opacity: 1; }
-  }
+  .ms-btn-soft { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 8px; border: 1px solid #bfdbfe; background: #eff6ff; color: var(--primary); font-family: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; }
+  .ms-btn-soft:hover { background: #dbeafe; }
 
-  .hero-content {
-    max-width: 1200px; margin: 0 auto;
-    position: relative; z-index: 1;
-    display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 50px; align-items: center;
-  }
+  .ms-co { border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; }
+  .ms-co-head, .ms-co-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) 28px; gap: 8px; align-items: center; padding: 8px 10px; }
+  .ms-co-head { background: #f1f5f9; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: #475569; }
+  .ms-co-row + .ms-co-row { border-top: 1px solid #e2e8f0; }
+  .submit-page .ms-co-row .form-control { padding: 8px 10px; border-radius: 8px; background: #fff; }
+  .submit-page .ms-co-row label { display: none; }
+  .ms-remove { border: 0; background: none; color: #94a3b8; cursor: pointer; width: 28px; height: 28px; border-radius: 8px; }
+  .ms-remove:hover { color: var(--brand-danger); background: #fff1f2; }
+  .ms-co-note { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 10px; font-size: .75rem; color: var(--text-muted); }
 
-  .breadcrumb { font-size: 0.9rem; color: #94a3b8; margin-bottom: 20px; }
-  .breadcrumb a { color: #cbd5e1; text-decoration: none; }
+  .ms-journal { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 16px; border-radius: 12px; background: rgba(239,246,255,.7); border: 1px solid #bfdbfe; }
+  .ms-journal .ms-select { flex: 1 1 320px; }
+  .submit-page .ms-journal .form-control { background: #fff; border-color: #93c5fd; font-weight: 700; color: var(--navy); }
+  .ms-tag { padding: 4px 10px; border-radius: 6px; font-size: .75rem; font-weight: 700; background: #fff; border: 1px solid #bfdbfe; color: var(--primary); }
+  .ms-tag.gold { background: #fef3c7; border-color: #fde68a; color: #92400e; }
 
-  .hero-badge {
-    display: inline-flex; align-items: center; gap: 8px;
-    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-    padding: 8px 16px; border-radius: 30px; font-size: 0.9rem; margin-bottom: 20px;
-    backdrop-filter: blur(10px); color: var(--gold);
-  }
+  .file-drop { position: relative; border: 2px dashed #cbd5e1; border-radius: 16px; padding: 32px 20px; text-align: center; background: var(--bg-light); cursor: pointer; transition: .25s; }
+  .file-drop:hover { border-color: var(--primary) !important; }
+  .file-drop input[type="file"] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .file-drop-icon { width: 56px; height: 56px; margin: 0 auto 12px; border-radius: 16px; display: flex; align-items: center; justify-content: center; background: #dbeafe; color: var(--primary); font-size: 1.5rem; }
+  .file-drop strong { display: block; color: var(--navy); }
+  .file-drop strong u { color: var(--primary); }
+  .file-drop small { display: block; margin-top: 6px; color: var(--text-muted); }
+  .sub-file-name { display: none; align-items: center; justify-content: space-between; gap: 14px; padding: 14px 16px; border-radius: 12px; background: #eff6ff; border: 1px solid #bfdbfe; }
+  .sub-file-name b { display: block; font-size: .875rem; color: var(--navy); word-break: break-all; }
+  .sub-file-name small { color: var(--text-muted); }
+  .sub-file-name button { flex-shrink: 0; padding: 7px 12px; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; color: var(--brand-danger); font-family: inherit; font-size: .75rem; font-weight: 700; cursor: pointer; }
+  .submit-page .ms-sample { margin-top: 12px; font-size: .85rem; color: #475569; }
+  .ms-sample a { color: var(--primary); font-weight: 600; }
 
-  .submit-hero h1 { font-size: 3.5rem; font-weight: 800; line-height: 1.2; margin-bottom: 20px; background: linear-gradient(to right, #fff, #cbd5e1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-  .submit-hero p { font-size: 1.2rem; color: #94a3b8; line-height: 1.6; margin-bottom: 40px; }
+  .submit-page .ms-check { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 12px; border: 1px solid #e2e8f0; background: var(--bg-light); cursor: pointer; font-size: .875rem; line-height: 1.6; color: #334155; margin-bottom: 12px; }
+  .ms-check input { width: 16px; height: 16px; margin-top: 4px; flex-shrink: 0; accent-color: var(--primary); }
+  .submit-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 16px; border: 0; border-radius: 12px; background: linear-gradient(90deg, var(--primary), var(--primary-dark)); color: #fff; font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; font-weight: 700; font-size: 1rem; cursor: pointer; box-shadow: 0 6px 16px rgba(29,78,216,.25); transition: .25s; margin-top: 8px; }
+  .submit-btn:hover { background: linear-gradient(90deg, var(--primary-dark), var(--navy)); }
+  .submit-btn i { color: #fcd34d; }
+  .ms-secure { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin-top: 14px; font-size: .75rem; color: var(--text-muted); font-weight: 500; }
 
-  .hero-visual { position: relative; height: 400px; perspective: 1000px; }
-  .floating-bubble {
-    position: absolute; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
-    padding: 20px; border-radius: 16px; backdrop-filter: blur(10px); box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    display: flex; align-items: center; gap: 15px;
-  }
-  .fb-1 { top: 40px; right: 20px; animation: floatCard 6s infinite alternate ease-in-out; }
-  .fb-2 { bottom: 60px; left: 0; background: linear-gradient(135deg, rgba(37,99,235,0.2), rgba(30,64,175,0.4)); animation: floatCard 5s infinite alternate-reverse ease-in-out; }
-  .fb-3 { top: 200px; right: -20px; border-color: var(--gold); animation: floatCard 7s infinite alternate ease-in-out; }
-  .fb-icon { background: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--primary); }
+  .ms-errors { display: none; gap: 12px; padding: 16px; margin-bottom: 20px; border-radius: 12px; background: #fff1f2; border: 1px solid #fecdd3; color: #9f1239; font-size: .875rem; scroll-margin-top: 110px; }
+  .ms-errors ul { margin: 6px 0 0; padding-left: 18px; }
 
-  @keyframes floatCard {
-    0% { transform: translateY(0); }
-    100% { transform: translateY(-20px); }
-  }
+  .ms-side { display: flex; flex-direction: column; gap: 24px; }
+  .ms-side-head { display: flex; align-items: center; gap: 12px; }
+  .ms-side-head > i { width: 36px; height: 36px; flex-shrink: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #eff6ff; color: var(--primary); }
+  .ms-side-head h3 { font-size: 1rem; font-weight: 700; color: var(--navy); }
+  .ms-side-head small { display: block; font-size: .75rem; font-weight: 600; color: #92400e; }
+  .ms-side-head.ms-checklist-head { background: #fffbeb; border-bottom: 1px solid #fde68a; padding: 16px 20px; }
+  .ms-side-head.ms-checklist-head > i { background: #f59e0b; color: #fff; }
+  .ms-checklist { list-style: none; margin: 0; padding: 20px; display: flex; flex-direction: column; gap: 12px; font-size: .875rem; color: #475569; line-height: 1.55; }
+  .ms-checklist li { display: flex; gap: 10px; }
+  .ms-checklist i { color: #059669; margin-top: 4px; }
+  .ms-info { padding: 20px; font-size: .875rem; color: #475569; line-height: 1.65; }
+  .ms-info a { display: inline-block; margin-top: 10px; font-size: .75rem; font-weight: 700; color: var(--primary); text-decoration: none; }
+  .ms-help { padding: 20px; border-radius: 16px; background: linear-gradient(135deg, #0b192c, #172e54); color: #fff; }
+  .ms-help .ms-side-head > i { background: rgba(255,255,255,.1); color: var(--gold); }
+  .submit-page .ms-help h3 { color: #fff; }
+  .ms-help .ms-side-head small { color: #cbd5e1; }
+  .submit-page .ms-help p { margin: 14px 0; font-size: .75rem; color: #cbd5e1; line-height: 1.6; }
+  .ms-help a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; margin-top: 10px; border-radius: 12px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.1); color: #fff; font-size: .875rem; text-decoration: none; }
+  .ms-help a i { color: var(--gold); }
 
-  /* Grid 4 for Features */
-  .features-section { padding: 80px 20px; background: var(--bg-light); max-width: 1200px; margin: 0 auto; position: relative; z-index: 10; margin-top: -50px; }
-  .sub-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
-  .sub-feature-card {
-    background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border);
-    border-radius: 20px; padding: 32px 24px; text-align: center;
-    transition: 0.3s; position: relative; overflow: hidden; box-shadow: var(--glass-shadow);
-  }
-  .sub-feature-card:hover { transform: translateY(-5px); border-color: rgba(37,99,235,0.3); box-shadow: 0 15px 30px rgba(0,0,0,0.08); }
-  .sub-feature-card i { font-size: 2.5rem; color: var(--primary); margin-bottom: 16px; }
-  .sub-feature-card h4 { font-size: 1.3rem; color: var(--text-dark); margin-bottom: 8px; font-weight: 700; }
-  .sub-feature-card p { color: var(--text-muted); font-size: 0.95rem; margin: 0; }
+  .sub-btn-outline { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; font-family: inherit; font-size: .8rem; font-weight: 600; background: var(--bg-light); border: 1px solid #cbd5e1; border-radius: 8px; color: var(--text-dark); cursor: pointer; }
+  .sub-btn-outline:hover { border-color: var(--primary); color: var(--primary); background: #fff; }
 
-  /* Compliance Section */
-  .compliance-section { padding: 40px 20px 80px; max-width: 1200px; margin: 0 auto; }
-  .sub-compliance-box {
-    background: white;
-    border: 1px solid var(--glass-border); border-radius: 24px; padding: 48px;
-    box-shadow: 0 20px 50px rgba(0,0,0,0.05);
+  @media (max-width: 1024px) {
+    .ms-wrap.ms-main { grid-template-columns: minmax(0, 1fr); }
+    .ms-wrap.ms-steps { grid-template-columns: repeat(2, 1fr); }
+    .ms-co-head { display: none; }
+    .ms-co-row { grid-template-columns: 1fr 1fr; padding: 12px; }
+    .submit-page .ms-co-row label { display: block; font-size: .68rem; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; }
+    .ms-co-row .ms-remove { grid-column: 1 / -1; justify-self: end; }
   }
-  .sub-compliance-header { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 24px; }
-  .sub-compliance-header i { font-size: 2rem; color: var(--gold); }
-  .sub-compliance-header h3 { font-size: 1.8rem; color: var(--text-dark); margin: 0; font-weight: 800; }
-
-  .sub-check-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .sub-check-item {
-    display: flex; align-items: flex-start; gap: 16px;
-    background: var(--bg-light); border: 1px solid rgba(0,0,0,0.05);
-    padding: 16px 20px; border-radius: 16px; transition: 0.3s;
+  @media (max-width: 760px) {
+    .ms-grid, .ms-grid.two { grid-template-columns: minmax(0, 1fr); }
+    .ms-form, .ms-card-head { padding: 20px 16px; }
+    .ms-wrap { padding: 0 14px; }
   }
-  .sub-check-item:hover { background: white; border-color: var(--primary); box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
-  .sub-check-item i { color: #10b981; font-size: 1.2rem; margin-top: 2px; }
-  .sub-check-item p { margin: 0; color: var(--text-dark); font-size: 1rem; line-height: 1.5; font-weight: 500; }
-
-  #addon-total { display: none !important; }
-
-  /* Form Container */
-  *, *::before, *::after { box-sizing: border-box; }
-  .form-container-wrapper { padding: 40px 20px 80px; max-width: 1000px; margin: 0 auto; width: 100%; }
-  .form-card {
-    background: white; border-radius: 24px; padding: 48px 40px; box-shadow: 0 20px 50px rgba(0,0,0,0.05);
-    border: 1px solid var(--glass-border); position: relative; overflow: hidden; width: 100%;
-  }
-  @media (max-width: 900px) {
-    .form-card { padding: 32px 24px; border-radius: 16px; }
-    .form-container-wrapper { padding: 20px 16px 60px; }
-  }
-  @media (max-width: 600px) {
-    .form-card { padding: 20px 14px; border-radius: 12px; }
-    .form-container-wrapper { padding: 16px 10px 50px; }
-    .sub-form-header h2 { font-size: 1.6rem; }
-  }
-  .form-card::before {
-    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 6px;
-    background: linear-gradient(90deg, var(--primary), var(--gold));
-  }
-  
-  .sub-form-header { text-align: center; margin-bottom: 48px; }
-  .sub-form-header h2 { font-size: 2.5rem; color: var(--text-dark); margin-bottom: 12px; font-weight: 800; }
-  .sub-form-header p { color: var(--text-muted); font-size: 1.1rem; }
-
-  .sub-form-section { margin-bottom: 40px; }
-  .sub-form-section-title { font-size: 1.3rem; color: var(--primary); margin-bottom: 24px; display: flex; align-items: center; gap: 12px; font-weight: 700; border-bottom: 1px solid rgba(0,0,0,0.05); padding-bottom: 12px; }
-
-  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-  .form-group { position: relative; margin-bottom: 25px; }
-  .form-group.full { grid-column: 1 / -1; }
-
-  .form-control {
-    width: 100%; padding: 18px 20px 10px; background: #ffffff; border: 1.5px solid #cbd5e1;
-    border-radius: 12px; font-size: 1rem; color: var(--text-dark); transition: border-color 0.2s, box-shadow 0.2s; outline: none;
-    font-family: inherit;
-  }
-  .form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
-  .form-control:hover:not(:focus) { border-color: #94a3b8; }
-  .form-label {
-    position: absolute; left: 20px; top: 14px; color: var(--text-muted); pointer-events: none;
-    transition: 0.2s; font-size: 0.95rem; font-weight: 500;
-  }
-  .form-control:focus ~ .form-label, .form-control:not(:placeholder-shown) ~ .form-label {
-    top: 5px; font-size: 0.72rem; color: var(--primary); font-weight: 700; letter-spacing: 0.02em;
-  }
-
-  select.form-control { appearance: none; cursor: pointer; }
-  .select-icon { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; }
-  textarea.form-control { resize: vertical; min-height: 120px; }
-
-  /* File Drop Zone */
-  .file-drop {
-    border: 2px dashed #cbd5e1; border-radius: 12px; padding: 40px 20px; text-align: center;
-    transition: 0.3s; cursor: pointer; background: var(--bg-light); position: relative; overflow: hidden;
-  }
-  .file-drop:hover { border-color: var(--primary); background: rgba(37,99,235,0.02); }
-  .file-drop input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
-  .file-drop-icon { font-size: 3rem; color: var(--primary); margin-bottom: 16px; }
-  .file-drop p { color: var(--text-dark); font-weight: 600; font-size: 1.1rem; margin-bottom: 8px; }
-  .file-drop span { color: var(--text-muted); font-size: 0.9rem; }
-  .sub-file-name { margin-top: 16px; font-weight: 700; color: #10b981; font-size: 1rem; }
-
-  /* Checkbox */
-  .sub-checkbox-group {
-    display: flex; align-items: flex-start; gap: 16px;
-    background: rgba(16,185,129,0.05); border: 1px solid rgba(16,185,129,0.2);
-    padding: 24px; border-radius: 16px; margin-top: 20px;
-  }
-  .sub-checkbox {
-    appearance: none; width: 24px; height: 24px; border: 2px solid #cbd5e1;
-    border-radius: 6px; cursor: pointer; position: relative; flex-shrink: 0; margin-top: 2px;
-    transition: 0.2s; background: white;
-  }
-  .sub-checkbox:checked { background: #10b981; border-color: #10b981; }
-  .sub-checkbox:checked::after {
-    content: '\f00c'; font-family: 'Font Awesome 6 Free'; font-weight: 900;
-    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-    color: white; font-size: 0.8rem;
-  }
-  .sub-checkbox-label { color: var(--text-dark); font-size: 0.95rem; line-height: 1.6; cursor: pointer; font-weight: 500; }
-
-  /* Submit Button */
-  .submit-btn {
-    background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-    color: white; border: none; width: 100%; padding: 20px; border-radius: 16px;
-    font-size: 1.2rem; font-weight: 800; cursor: pointer; transition: 0.3s;
-    box-shadow: 0 10px 20px rgba(37,99,235,0.2); position: relative; overflow: hidden; margin-top: 30px;
-  }
-  .submit-btn:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(37,99,235,0.3); }
-  .submit-btn::after {
-    content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
-    background: rgba(255,255,255,0.2); transform: rotate(45deg); transition: 0.5s; opacity: 0;
-  }
-  .submit-btn:hover::after { opacity: 1; left: 100%; }
-
-  .sub-btn-outline {
-    padding: 12px 24px; font-size: 0.95rem; background: var(--bg-light); border: 1px solid #cbd5e1; color: var(--text-dark); border-radius: 12px; cursor: pointer; transition: 0.3s; display: inline-flex; align-items: center; gap: 8px; font-weight: 600;
-  }
-  .sub-btn-outline:hover {
-    border-color: var(--primary); color: var(--primary); background: white;
-  }
-
-  /* Note Section */
-  .sub-note-section { margin-top: 60px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
-  .sub-note-card {
-    background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--glass-shadow);
-    padding: 32px; border-radius: 20px; backdrop-filter: blur(10px);
-  }
-  .sub-note-card h4 { font-size: 1.2rem; color: var(--text-dark); margin-bottom: 16px; display: flex; align-items: center; gap: 10px; font-weight: 800; }
-  .sub-note-list { list-style: none; padding: 0; margin: 0; }
-  .sub-note-list li { color: var(--text-muted); font-size: 0.95rem; margin-bottom: 12px; line-height: 1.5; display: flex; gap: 10px; font-weight: 500; }
-  .sub-note-list li i { color: var(--gold); margin-top: 4px; }
-
-  .sub-contact-grid { display: flex; flex-direction: column; gap: 16px; }
-  .sub-contact-item { display: flex; align-items: center; gap: 16px; background: white; padding: 16px; border-radius: 12px; border: 1px solid rgba(0,0,0,0.05); }
-  .sub-contact-item i { font-size: 1.5rem; color: var(--primary); }
-  .sub-contact-item div { color: var(--text-dark); font-weight: 700; font-size: 1rem; }
-  .sub-contact-item span { display: block; color: var(--text-muted); font-size: 0.85rem; font-weight: 500; margin-bottom: 2px; }
-
-  /* Status UI / Trust */
-  .sub-trust-badges { display: flex; justify-content: center; gap: 24px; flex-wrap: wrap; margin-top: 60px; }
-  .sub-trust-badge { display: flex; align-items: center; gap: 10px; color: var(--text-dark); font-size: 0.95rem; background: var(--bg-light); padding: 10px 20px; border-radius: 30px; border: 1px solid rgba(0,0,0,0.05); font-weight: 600; }
-  .sub-trust-badge i { color: #10b981; }
-
-  /* Responsive */
-  @media (max-width: 992px) {
-    .hero-content { grid-template-columns: 1fr; text-align: center; }
-    .hero-visual { display: none; }
-    .submit-hero h1 { font-size: 3rem; }
-    .sub-subtitle { margin: 0 auto 40px; }
-    .hero-stats { justify-content: center; }
-    .sub-grid-4 { grid-template-columns: 1fr 1fr; }
-    .sub-check-grid { grid-template-columns: 1fr; }
-    .form-card { padding: 40px 24px; }
-    .form-grid { grid-template-columns: 1fr; }
-    .sub-note-section { grid-template-columns: 1fr; }
-  }
-  @media (max-width: 576px) {
-    .sub-grid-4 { grid-template-columns: 1fr; }
+  @media (max-width: 520px) {
+    .ms-wrap.ms-steps, .ms-co-row { grid-template-columns: minmax(0, 1fr); }
   }
 
   /* Premium Modal styling */
@@ -384,303 +257,239 @@
 
 
 <div class="submit-page">
-  
-  <!-- HERO SECTION -->
-  <section class="submit-hero">
-    <div class="hero-mesh"></div>
-    <div class="hero-content">
-      <div class="hero-text gs-reveal">
-        <div class="breadcrumb"><a href="/">Home</a> › Submit Paper</div>
-        <div class="hero-badge"><i class="fa-solid fa-file-arrow-up"></i> Submit Your Paper</div>
-        <h1>Submit Your<br>Research Manuscript</h1>
-        <p class="sub-subtitle">Fill out the submission form below to submit your manuscript for peer review and publication consideration. We respond within 7–15 working days.</p>
-        
-        <div class="hero-stats">
-          <div class="hero-stat-card"><i class="fa-solid fa-bolt stat-icon"></i> <span class="stat-text" style="color:white;">7–15 Day Review</span></div>
-          <div class="hero-stat-card"><i class="fa-solid fa-lock-open stat-icon"></i> <span class="stat-text" style="color:white;">Open Access</span></div>
-          <div class="hero-stat-card"><i class="fa-solid fa-certificate stat-icon"></i> <span class="stat-text" style="color:white;">ISSN Registered</span></div>
-        </div>
-      </div>
-      
-      <div class="hero-visual gs-reveal">
-        <div class="floating-bubble fb-1">
-          <div class="fb-icon"><i class="fa-solid fa-file-signature"></i></div>
-          <div>
-            <div style="font-weight:700;color:white;">Submit Manuscript</div>
-            <div style="font-size:0.8rem;color:#cbd5e1;">Word Format</div>
-          </div>
-        </div>
-        <div class="floating-bubble fb-2">
-          <div class="fb-icon" style="color:#10b981;"><i class="fa-solid fa-microscope"></i></div>
-          <div>
-            <div style="font-weight:700;color:white;">Peer Review</div>
-            <div style="font-size:0.8rem;color:#cbd5e1;">Double-Blind</div>
-          </div>
-        </div>
-        <div class="floating-bubble fb-3">
-          <div class="fb-icon" style="color:var(--gold);"><i class="fa-solid fa-check-double"></i></div>
-          <div>
-            <div style="font-weight:700;color:white;">Publishing</div>
-            <div style="font-size:0.8rem;color:#cbd5e1;">Global Visibility</div>
-          </div>
+<%
+  var submitJournals = (locals.activeJournals || []);
+  var preJ = typeof preselectedJournal !== 'undefined' && preselectedJournal ? preselectedJournal : 'SGMRJ';
+%>
+  <section class="ms-hero">
+    <div class="ms-wrap">
+      <nav class="ms-crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <strong>Submit Paper</strong></nav>
+      <div class="ms-hero-text">
+        <div class="ms-badge"><i class="fa-solid fa-file-arrow-up"></i> Submit Your Paper</div>
+        <h1>Submit Your <span>Research Manuscript</span></h1>
+        <p>Share your original scholarly research with the global academic community. Our editorial board ensures a transparent, double-blind peer-review turnaround within <strong>7–15 working days</strong>.</p>
+        <div class="ms-trust">
+          <span><i class="fa-regular fa-clock" style="color:#fbbf24;"></i> 7–15 Day Review</span>
+          <span><i class="fa-solid fa-unlock-keyhole" style="color:#67e8f9;"></i> Open Access</span>
+          <span><i class="fa-solid fa-certificate" style="color:#34d399;"></i> ISSN Registered</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Feature Highlights -->
-  <section class="features-section gs-reveal-up">
-    <div class="sub-grid-4">
-      <div class="sub-feature-card">
-        <i class="fa-solid fa-bolt"></i>
-        <h4>7–15 Days</h4>
-        <p>Initial Review Time</p>
-      </div>
-      <div class="sub-feature-card">
-        <i class="fa-solid fa-user-secret"></i>
-        <h4>Double Blind</h4>
-        <p>Peer Review Process</p>
-      </div>
-      <div class="sub-feature-card">
-        <i class="fa-solid fa-globe"></i>
-        <h4>Open Access</h4>
-        <p>Global Visibility</p>
-      </div>
-      <div class="sub-feature-card">
-        <i class="fa-solid fa-scroll"></i>
-        <h4>ISSN Registered</h4>
-        <p>International Journals</p>
-      </div>
-    </div>
-  </section>
+  <div class="ms-wrap ms-steps">
+    <div class="ms-step"><b>1</b><div><strong>Submit Manuscript</strong><small>Word / PDF Format</small></div></div>
+    <div class="ms-step"><b>2</b><div><strong>Peer Review</strong><small>Double-Blind Evaluation</small></div></div>
+    <div class="ms-step"><b>3</b><div><strong>Publishing</strong><small>Global Visibility &amp; DOI</small></div></div>
+    <div class="ms-step"><b>4</b><div><strong>7–15 Days</strong><small>Initial Review Time</small></div></div>
+  </div>
 
-  <!-- Before You Submit -->
-  <section class="compliance-section gs-reveal-up">
-    <div class="sub-compliance-box">
-      <div class="sub-compliance-header">
-        <i class="fa-solid fa-clipboard-check"></i>
-        <h3>Before You Submit — Please Note</h3>
-      </div>
-      <div class="sub-check-grid">
-        <div class="sub-check-item">
-          <i class="fa-solid fa-check"></i>
-          <p>Manuscript must be original and not currently under review elsewhere.</p>
-        </div>
-        <div class="sub-check-item">
-          <i class="fa-solid fa-check"></i>
-          <p>Submit in PDF, Word (.doc/.docx), or Excel (.xls/.xlsx) format.</p>
-        </div>
-        <div class="sub-check-item">
-          <i class="fa-solid fa-check"></i>
-          <p>Include a structured Abstract (150–250 words) and 5–7 keywords.</p>
-        </div>
-        <div class="sub-check-item">
-          <i class="fa-solid fa-check"></i>
-          <p>Plagiarism must be strictly below 15% (checked before review).</p>
-        </div>
-        <div class="sub-check-item">
-          <i class="fa-solid fa-check"></i>
-          <p>Adhere to APA or Vancouver citation styles uniformly.</p>
-        </div>
-        <div class="sub-check-item">
-          <i class="fa-solid fa-check"></i>
-          <p>All submissions undergo rigorous double-blind peer review.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Main Form -->
-  <section class="form-container-wrapper gs-reveal">
-    <div class="form-card">
-      <div class="sub-form-header">
-        <h2>Submit Your Manuscript</h2>
-        <p>Fill out all required fields marked with <span class="sub-req" style="color:var(--brand-danger);">*</span></p>
+  <div class="ms-wrap ms-main" id="submissionFormSection">
+    <div>
+      <div class="ms-errors" id="form-error-banner" role="alert">
+        <i class="fa-solid fa-circle-exclamation" style="margin-top:3px;"></i>
+        <div><strong>Please complete all required fields before submitting:</strong><ul id="form-error-list"></ul></div>
       </div>
 
-      <form id="paper-submit-form" novalidate>
+      <div class="ms-card">
+        <div class="ms-card-head">
+          <div>
+            <h2>Submit Your Manuscript</h2>
+            <p>All fields marked with <em>*</em> are mandatory for editorial processing.</p>
+          </div>
+          <span class="ms-pill"><i class="fa-solid fa-lock"></i> Online Portal</span>
+        </div>
 
-        <!-- Author Info -->
-        <div class="sub-form-section">
-          <div class="sub-form-section-title"><i class="fa-solid fa-user"></i> Author Information</div>
-          <div class="form-grid">
-            <div class="form-group">
-              <input type="text" id="author-name" name="author_name" class="form-control" placeholder=" " required>
-              <label for="author-name" class="form-label">Full Name *</label>
+        <form id="paper-submit-form" class="ms-form" novalidate>
+          <div>
+            <div class="ms-section-head">
+              <h3><span class="ms-num">1</span><span><span class="ms-req">*</span>Corresponding Author Information</span></h3>
+              <span class="ms-hint">Primary Contact</span>
             </div>
-            <div class="form-group">
-              <input type="email" id="author-email" name="author_email" class="form-control" placeholder=" " required>
-              <label for="author-email" class="form-label">Email Address *</label>
-            </div>
-            <div class="form-group full">
-              <div id="cc-email-list"></div>
-              <button type="button" id="add-cc-btn" class="sub-btn-outline">
-                <i class="fa-solid fa-plus"></i> Add Another Email (CC)
-              </button>
-              <p id="cc-email-hint" style="display:none;margin-top:8px;font-size:0.85rem;color:#64748b;">These addresses will get a copy of the emails about this paper.</p>
-            </div>
-            <div class="form-group">
-              <input type="tel" id="author-phone" name="author_phone" class="form-control" placeholder=" ">
-              <label for="author-phone" class="form-label">Phone Number</label>
-            </div>
-            <div class="form-group" style="position:relative;">
-              <label style="position:absolute;top:-10px;left:10px;font-size:0.8rem;background:white;padding:0 5px;color:var(--primary);font-weight:600;z-index:2;">Country *</label>
-              <input type="text" id="country-search" autocomplete="off" class="form-control" placeholder="Search country..." required
-                style="cursor:pointer;" readonly onclick="this.removeAttribute('readonly');this.select();">
-              <input type="hidden" id="author-country" name="country" required>
-              <div id="country-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:white;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.1);z-index:100;max-height:220px;overflow-y:auto;">
-                <div style="padding:8px 10px;border-bottom:1px solid #f1f5f9;position:sticky;top:0;background:white;">
-                  <input type="text" id="country-filter" placeholder="Type to search..." autocomplete="off"
-                    style="width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;font-size:0.9rem;outline:none;">
+            <div class="ms-grid">
+              <div>
+                <label class="ms-label" for="author-name">Author Name <span class="ms-req">*</span></label>
+                <input type="text" id="author-name" name="author_name" class="form-control" placeholder="e.g., Dr. Aarav Sharma" required>
+              </div>
+              <div>
+                <label class="ms-label" for="author-designation">Designation <span class="ms-req">*</span></label>
+                <input type="text" id="author-designation" name="designation" class="form-control" placeholder="e.g., Associate Professor" maxlength="150" required>
+              </div>
+              <div>
+                <label class="ms-label" for="author-university">University/College Name <span class="ms-req">*</span></label>
+                <input type="text" id="author-university" name="university" class="form-control" placeholder="e.g., University of Delhi" maxlength="250" required>
+              </div>
+              <div>
+                <label class="ms-label" for="author-phone">Contact No <span class="ms-req">*</span></label>
+                <input type="tel" id="author-phone" name="author_phone" class="form-control" placeholder="e.g., +91 98765 43210" required>
+              </div>
+              <div>
+                <label class="ms-label" for="author-email">Email <span class="ms-req">*</span></label>
+                <input type="email" id="author-email" name="author_email" class="form-control" placeholder="e.g., author@university.edu" required>
+              </div>
+              <div style="position:relative;">
+                <label class="ms-label" for="country-search">Country <span class="ms-req">*</span></label>
+                <div style="position:relative;">
+                  <input type="text" id="country-search" autocomplete="off" class="form-control" placeholder="Search country..." required readonly style="cursor:pointer;padding-right:78px;" onclick="this.removeAttribute('readonly');this.select();">
+                  <span id="country-currency-badge" style="display:none;position:absolute;right:8px;top:50%;transform:translateY(-50%);background:#eff6ff;color:#2563eb;font-size:0.72rem;font-weight:700;padding:3px 8px;border-radius:8px;"></span>
                 </div>
-                <div id="country-list"></div>
+                <input type="hidden" id="author-country" name="country">
+                <div id="country-dropdown" style="display:none;position:absolute;top:100%;left:0;right:0;background:white;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,0.1);z-index:100;max-height:220px;overflow-y:auto;">
+                  <div style="padding:8px 10px;border-bottom:1px solid #f1f5f9;position:sticky;top:0;background:white;">
+                    <input type="text" id="country-filter" placeholder="Type to search..." autocomplete="off" style="width:100%;border:1px solid #e2e8f0;border-radius:8px;padding:6px 10px;font-size:0.9rem;outline:none;">
+                  </div>
+                  <div id="country-list"></div>
+                </div>
               </div>
-              <span id="country-currency-badge" style="display:none;position:absolute;right:12px;top:50%;transform:translateY(-50%);background:#eff6ff;color:#2563eb;font-size:0.75rem;font-weight:700;padding:3px 8px;border-radius:8px;"></span>
             </div>
-            <div class="form-group">
-              <input type="text" id="author-state" name="author_state" class="form-control" placeholder=" " maxlength="100">
-              <label for="author-state" class="form-label">State / Province</label>
+            <div style="margin-top:14px;">
+              <div id="cc-email-list"></div>
+              <button type="button" id="add-cc-btn" class="ms-btn-soft"><i class="fa-solid fa-plus"></i> Add Another Email (CC)</button>
+              <p id="cc-email-hint" style="display:none;margin-top:8px;font-size:0.8rem;color:#64748b;">These addresses will get a copy of the emails about this paper.</p>
             </div>
           </div>
-        </div>
 
-        <!-- Journal Selection -->
-        <div class="sub-form-section">
-          <div class="sub-form-section-title"><i class="fa-solid fa-book-open"></i> Journal Selection</div>
-          <div class="form-group full">
-            <%
-              var submitJournals = (locals.activeJournals || []);
-              var preJ = typeof preselectedJournal !== 'undefined' ? preselectedJournal : '';
-            %>
-            <select id="journal-select" name="journal" class="form-control" required>
-              <option value="" disabled <%= preJ ? '' : 'selected' %>></option>
-              <% submitJournals.forEach(function(j){ %>
-                <option value="<%= j.abbr %>" <%= preJ === j.abbr ? 'selected' : '' %>><%= j.name %> (<%= j.abbr %>)</option>
-              <% }); %>
-            </select>
-            <label for="journal-select" class="form-label">Select Journal *</label>
-            <i class="fa-solid fa-chevron-down select-icon"></i>
+          <div>
+            <div class="ms-section-head">
+              <h3><span class="ms-num dark">2</span><span>Co-Author Information <span style="color:#94a3b8;font-weight:400;font-size:.875rem;">(if any)</span></span></h3>
+              <button type="button" id="add-author-btn" class="ms-btn-soft"><i class="fa-solid fa-plus"></i> Add Co-Author</button>
+            </div>
+            <div class="ms-co">
+              <div class="ms-co-head"><span>Author Name</span><span>Designation</span><span>University/College Name</span><span>Contact No</span><span>Email</span><span></span></div>
+              <div id="co-authors-list"></div>
+            </div>
+            <div class="ms-co-note">
+              <span><i class="fa-solid fa-circle-info" style="color:#1d4ed8;"></i> Use the <strong>+ Add Co-Author</strong> button if more co-authors need to be listed.</span>
+              <strong id="co-author-count"></strong>
+            </div>
+            <input type="hidden" name="co_authors" id="co-authors-input">
           </div>
-        </div>
 
-        <!-- Manuscript Details -->
-        <div class="sub-form-section">
-          <div class="sub-form-section-title"><i class="fa-solid fa-pen-nib"></i> Manuscript Details</div>
-          <div class="form-grid">
-            <div class="form-group full">
-              <input type="text" id="paper-title" name="paper_title" class="form-control" placeholder=" " required>
-              <label for="paper-title" class="form-label">Paper Title *</label>
-            </div>
-            <div class="form-group full" id="authors-container">
-              <div style="font-weight: 600; color: var(--text-dark); margin-bottom: 10px; font-size: 0.95rem;">Author Names <span style="color:var(--brand-danger);">*</span></div>
-              <div class="author-input-group" style="margin-bottom:16px; position:relative;">
-                <input type="text" id="author_name_1" name="author_names[]" class="form-control" placeholder=" " required>
-                <label for="author_name_1" class="form-label">Author Name 1 *</label>
+          <div class="sub-form-section">
+            <div class="ms-section-head"><h3><span class="ms-num">3</span><span>Journal Name <span class="ms-req">*</span></span></h3></div>
+            <div class="ms-journal">
+              <div class="ms-select">
+                <select id="journal-select" name="journal" class="form-control" aria-label="Journal Name" required>
+                  <% submitJournals.forEach(function(j, i){ %>
+                    <option value="<%= j.abbr %>" <%= preJ === j.abbr ? 'selected' : '' %>><%= i + 1 %>. <%= j.name %> (<%= j.abbr %>)</option>
+                  <% }); %>
+                </select>
+                <i class="fa-solid fa-chevron-down"></i>
               </div>
-              <div class="author-input-group" style="margin-bottom:16px; position:relative;">
-                <input type="text" id="author_name_2" name="author_names[]" class="form-control" placeholder=" ">
-                <label for="author_name_2" class="form-label">Author Name 2</label>
-              </div>
-              
-            </div>
-            <div class="form-group full">
-              <button type="button" id="add-author-btn" class="sub-btn-outline">
-                <i class="fa-solid fa-plus"></i> Add More Author Names
-              </button>
+              <span class="ms-tag">Peer-Reviewed</span>
+              <span class="ms-tag gold">Open Access</span>
             </div>
           </div>
-        </div>
 
-        <!-- File Upload -->
-        <div class="sub-form-section">
-          <div class="sub-form-section-title"><i class="fa-solid fa-cloud-arrow-up"></i> Upload Manuscript</div>
-          <div class="form-group full">
+          <div>
+            <div class="ms-section-head"><h3><span class="ms-num dark">4</span><span>Manuscript Details</span></h3></div>
+            <div style="display:flex;flex-direction:column;gap:20px;">
+              <div>
+                <label class="ms-label" for="paper-title"><span class="ms-req">*</span>Manuscript Title</label>
+                <input type="text" id="paper-title" name="paper_title" class="form-control" placeholder="Enter the complete title of your research manuscript" required>
+              </div>
+              <div class="ms-grid two">
+                <div>
+                  <label class="ms-label" for="article-type"><span class="ms-req">*</span>Manuscript / Article Type</label>
+                  <div class="ms-select">
+                    <select id="article-type" name="article_type" class="form-control" required>
+                      <option value="" disabled selected>-- Select Manuscript / Article Type --</option>
+                      <option>Research Article</option>
+                      <option>Review Article</option>
+                      <option>Case Study</option>
+                      <option>Conference Paper</option>
+                      <option>Short Communication</option>
+                      <option>Other</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down"></i>
+                  </div>
+                  <div id="other-type-box" style="display:none;margin-top:12px;">
+                    <label class="ms-label" for="other-type">Specify Other Article Type <span class="ms-req">*</span></label>
+                    <input type="text" id="other-type" name="other_article_type" class="form-control" placeholder="e.g., Technical Note, Book Review, Editorial" maxlength="100">
+                  </div>
+                </div>
+                <div>
+                  <label class="ms-label" for="research-area"><span class="ms-req">*</span>Subject / Research Area</label>
+                  <input type="text" id="research-area" name="research_area" class="form-control" placeholder="e.g., Computer Science, Management, Life Sciences" maxlength="200" required>
+                </div>
+              </div>
+              <div>
+                <label class="ms-label" for="editor-message">Special Message for Editor <span style="color:#94a3b8;font-weight:400;text-transform:none;">(if any)</span></label>
+                <textarea id="editor-message" name="editor_message" class="form-control" rows="3" maxlength="2000" placeholder="Optional cover letter notes, conflict of interest statement, or remarks for the editorial team..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="ms-section-head"><h3><span class="ms-num">5</span><span>Upload Manuscript <span class="ms-req">*</span></span></h3></div>
             <div class="file-drop" id="manuscript-drop">
-              <input type="file" name="manuscript" id="manuscript" accept=".pdf,.doc,.docx,.xls,.xlsx" required>
-              <div class="file-drop-icon"><i class="fa-solid fa-file-arrow-up"></i></div>
-              <p>Drag & drop your manuscript here or click to browse</p>
-              <span>Supported: PDF, DOC, DOCX — Max 10 MB</span>
-              <div class="sub-file-name" id="file-name-display" style="display:none;"></div>
+              <input type="file" name="manuscript" id="manuscript" accept=".pdf,.doc,.docx" required>
+              <div class="file-drop-icon"><i class="fa-solid fa-cloud-arrow-up"></i></div>
+              <strong>Drag &amp; drop your manuscript here or <u>click to browse</u></strong>
+              <small>Supported: <b>PDF, DOC, DOCX</b> — Max <b>10 MB</b></small>
             </div>
-            <p style="margin-top:12px;font-size:0.95rem;color:#475569;">
-              <i class="fa-solid fa-file-word" style="color:#2563eb;"></i>
-              Not sure about the format?
-              <a href="/samples/ScriptHive_SGMRJ_Manuscript_Template.docx" download style="color:#2563eb;font-weight:600;text-decoration:underline;">Download sample manuscript template</a>
-              <span style="color:#94a3b8;">(optional, Word file)</span>
-            </p>
+            <div class="sub-file-name" id="file-name-display">
+              <div><b id="file-name-text"></b><small id="file-meta-text"></small></div>
+              <button type="button" id="remove-file-btn"><i class="fa-solid fa-trash-can"></i> Remove</button>
+            </div>
+            <p class="ms-sample"><i class="fa-solid fa-file-word" style="color:#1d4ed8;"></i> Not sure about the format?
+              <a href="/samples/ScriptHive_SGMRJ_Manuscript_Template.docx" download>Download sample manuscript template</a>
+              <span style="color:#94a3b8;">(optional, Word file)</span></p>
           </div>
-        </div>
 
-        <!-- Add-on Services (dynamic from backend) -->
-        <div class="sub-form-section" id="addon-section" style="display:none;">
-          <div class="sub-form-section-title"><i class="fa-solid fa-plus-circle"></i> Add-On Services <span style="font-size:0.75rem;font-weight:500;color:#64748b;">(Optional)</span></div>
-          <p style="font-size:0.88rem;color:#64748b;margin-bottom:16px;">Select optional paid services for your submission.</p>
-          <div id="addon-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;"></div>
-          <div id="addon-total" style="display:none !important;margin-top:14px;background:#f0fdf4;border:1px solid #bbf7d0;border-radius:10px;padding:12px 16px;justify-content:space-between;align-items:center;">
-            <span style="font-size:0.9rem;font-weight:600;color:#166534;">Total add-ons</span>
-            <span id="addon-total-amt" style="font-family:monospace;font-weight:800;color:#15803d;font-size:1rem;"></span>
+          <!-- Add-on Services (dynamic from backend) -->
+          <div class="sub-form-section" id="addon-section" style="display:none;">
+            <div class="ms-section-head"><h3><i class="fa-solid fa-circle-plus" style="color:#1d4ed8;"></i> Add-On Services <span class="ms-hint">Optional</span></h3></div>
+            <div id="addon-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;"></div>
+            <div id="addon-total" style="display:none;"><span id="addon-total-amt"></span></div>
+            <input type="hidden" name="addons" id="addons-input" value="">
           </div>
-          <input type="hidden" name="addons" id="addons-input" value="">
-        </div>
 
-        <!-- Declaration -->
-        <div class="form-group full">
-          <div class="sub-checkbox-group">
-            <input type="checkbox" id="declaration" name="declaration" class="sub-checkbox" required>
-            <label for="declaration" class="sub-checkbox-label">
-              I confirm that this manuscript is original, has not been previously published, and is not currently under review elsewhere. I agree to the publication ethics and author guidelines of ScriptHive Publication.
+          <div style="border-top:1px solid #e2e8f0;padding-top:16px;">
+            <label class="ms-check" for="declaration-contact">
+              <input type="checkbox" id="declaration-contact" required>
+              <span>Corresponding Author email and mobile number must be correct. Acceptance email and notifications will be sent to them. <span class="ms-req">*</span></span>
             </label>
+            <label class="ms-check" for="declaration">
+              <input type="checkbox" id="declaration" name="declaration" required>
+              <span>I confirm that this manuscript is original, has not been previously published, and is not currently under review elsewhere. I agree to the publication ethics and author guidelines of ScriptHive Publication. <span class="ms-req">*</span></span>
+            </label>
+            <button type="submit" class="submit-btn"><i class="fa-solid fa-paper-plane"></i> Submit Paper</button>
+            <div class="ms-secure">
+              <span><i class="fa-solid fa-shield-halved" style="color:#059669;"></i> Secure Submission</span>
+              <span><i class="fa-solid fa-user-shield" style="color:#1d4ed8;"></i> Data Privacy Protected</span>
+              <span><i class="fa-solid fa-scale-balanced" style="color:#d97706;"></i> Ethical Publishing</span>
+            </div>
           </div>
-        </div>
-
-        <!-- Submit Button -->
-        <button type="submit" class="submit-btn">
-          Submit Paper <i class="fa-solid fa-paper-plane" style="margin-left:8px;"></i>
-        </button>
-
-      </form>
-
-      <!-- Trust Badges inside form container -->
-      <div class="sub-trust-badges">
-        <div class="sub-trust-badge"><i class="fa-solid fa-shield-halved"></i> Secure Submission</div>
-        <div class="sub-trust-badge"><i class="fa-solid fa-lock"></i> Data Privacy Protected</div>
-        <div class="sub-trust-badge"><i class="fa-solid fa-scale-balanced"></i> Ethical Publishing</div>
+        </form>
       </div>
-
     </div>
 
-    <!-- Note Section -->
-    <div class="sub-note-section gs-reveal-up">
-      <div class="sub-note-card">
-        <h4><i class="fa-solid fa-circle-info" style="color:var(--primary);"></i> Important Information</h4>
-        <ul class="sub-note-list">
-          <li><i class="fa-solid fa-angle-right"></i> All submissions undergo rigorous double-blind peer review.</li>
-          <li><i class="fa-solid fa-angle-right"></i> Authors will be notified of the editorial decision within 7–15 working days.</li>
-          <li><i class="fa-solid fa-angle-right"></i> Please ensure your manuscript follows the Author Guidelines before submission.</li>
+    <aside class="ms-side">
+      <div class="ms-card">
+        <div class="ms-side-head ms-checklist-head"><i class="fa-solid fa-clipboard-check"></i><div><h3>Before You Submit</h3><small>Please Note Checklist</small></div></div>
+        <ul class="ms-checklist">
+          <li><i class="fa-solid fa-circle-check"></i><span>Ensure the manuscript is <strong>100% original</strong> and not under consideration elsewhere.</span></li>
+          <li><i class="fa-solid fa-circle-check"></i><span>Upload strictly in <strong>Microsoft Word (.doc/.docx)</strong> or <strong>PDF (.pdf)</strong> format (Max 10 MB).</span></li>
+          <li><i class="fa-solid fa-circle-check"></i><span>Include a structured <strong>Abstract (150–250 words)</strong> and 4–6 relevant Keywords.</span></li>
+          <li><i class="fa-solid fa-circle-check"></i><span>Similarity / plagiarism index must be <strong>below 15%</strong> excluding references.</span></li>
+          <li><i class="fa-solid fa-circle-check"></i><span>Follow standard <strong>APA / IEEE / Vancouver</strong> referencing style consistently.</span></li>
+          <li><i class="fa-solid fa-circle-check"></i><span>All submissions undergo <strong>double-blind peer review</strong> by domain experts.</span></li>
         </ul>
       </div>
-      <div class="sub-note-card">
-        <h4><i class="fa-solid fa-headset" style="color:var(--gold);"></i> Need Assistance?</h4>
-        <div class="sub-contact-grid">
-          <div class="sub-contact-item">
-            <i class="fa-solid fa-envelope"></i>
-            <div>
-              <span>Email Support</span>
-              info@scripthive.org
-            </div>
-          </div>
-          <div class="sub-contact-item">
-            <i class="fa-solid fa-phone"></i>
-            <div>
-              <span>Phone / WhatsApp</span>
-              +91 9899916683
-            </div>
-          </div>
-        </div>
+      <div class="ms-card ms-info">
+        <div class="ms-side-head" style="margin-bottom:10px;"><i class="fa-solid fa-circle-info"></i><h3>Important Information</h3></div>
+        <p>Upon successful submission, an automated acknowledgment with your unique <strong>Tracking ID</strong> will be sent to the Corresponding Author. Editorial review decisions are typically communicated within <strong>7–15 working days</strong>.</p>
+        <a href="/guidelines">Review Author Guidelines &rarr;</a>
       </div>
-    </div>
-  </section>
-
+      <div class="ms-help">
+        <div class="ms-side-head"><i class="fa-solid fa-headset"></i><div><h3>Need Assistance?</h3><small>Editorial Desk Support</small></div></div>
+        <p>Facing technical difficulties while uploading your manuscript or have queries? Reach out to our editorial office directly:</p>
+        <a href="mailto:info@scripthive.org"><i class="fa-regular fa-envelope"></i> info@scripthive.org</a>
+        <a href="tel:+919899916683"><i class="fa-solid fa-phone"></i> +91 9899916683</a>
+      </div>
+    </aside>
+  </div>
 </div>
 
 <!-- Animation & Logic Scripts -->
@@ -786,7 +595,7 @@
     countryFilter.addEventListener('input', function() { renderCountries(this.value); });
 
     document.addEventListener('click', function(e) {
-      if (!e.target.closest('.form-group') || (!e.target.closest('#country-search') && !e.target.closest('#country-dropdown'))) {
+      if (!e.target.closest('#country-search') && !e.target.closest('#country-dropdown')) {
         countryDropdown.style.display = 'none';
       }
     });
@@ -794,7 +603,7 @@
 
     // If journal pre-selected via URL param, scroll form into view
     const journalSel = document.getElementById('journal-select');
-    if (journalSel && journalSel.value) {
+    if (journalSel && new URLSearchParams(window.location.search).has('journal')) {
       journalSel.dispatchEvent(new Event('change'));
       setTimeout(function(){ journalSel.closest('.sub-form-section')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 400);
     }
@@ -863,63 +672,44 @@
     // Form Inputs & Helpers
     const fileInput = document.getElementById('manuscript');
 
-    // Dynamic Author Input
-    const addAuthorBtn = document.getElementById('add-author-btn');
-    const authorsContainer = document.getElementById('authors-container');
-    let authorCount = 2;
-
-    if (addAuthorBtn && authorsContainer) {
-      addAuthorBtn.addEventListener('click', function () {
-        authorCount++;
-        const newGroup = document.createElement('div');
-        newGroup.className = 'author-input-group';
-        newGroup.style.marginBottom = '16px';
-        newGroup.style.display = 'flex';
-        newGroup.style.gap = '16px';
-        newGroup.style.position = 'relative';
-
-        const inputContainer = document.createElement('div');
-        inputContainer.style.position = 'relative';
-        inputContainer.style.flex = '1';
-
-        const input = document.createElement('input');
-        input.type = 'text';
-        input.id = 'author_name_' + authorCount;
-        input.name = 'author_names[]';
-        input.className = 'form-control';
-        input.placeholder = ' ';
-
-        const label = document.createElement('label');
-        label.htmlFor = 'author_name_' + authorCount;
-        label.className = 'form-label';
-        label.textContent = 'Author Name ' + authorCount;
-
-        inputContainer.appendChild(input);
-        inputContainer.appendChild(label);
-
-        const removeBtn = document.createElement('button');
-        removeBtn.type = 'button';
-        removeBtn.style.padding = '0 20px';
-        removeBtn.style.background = 'rgba(239, 68, 68, 0.1)';
-        removeBtn.style.border = '1px solid rgba(239, 68, 68, 0.3)';
-        removeBtn.style.color = '#ef4444';
-        removeBtn.style.borderRadius = '12px';
-        removeBtn.style.cursor = 'pointer';
-        removeBtn.style.transition = '0.3s';
-        removeBtn.innerHTML = '<i class="fa-solid fa-trash"></i>';
-
-        removeBtn.onmouseover = function () { this.style.background = 'rgba(239, 68, 68, 0.2)'; };
-        removeBtn.onmouseout = function () { this.style.background = 'rgba(239, 68, 68, 0.1)'; };
-
-        removeBtn.onclick = function () {
-          newGroup.remove();
-        };
-
-        newGroup.appendChild(inputContainer);
-        newGroup.appendChild(removeBtn);
-        authorsContainer.appendChild(newGroup);
-      });
+    // Co-author rows
+    const coList = document.getElementById('co-authors-list');
+    const coCount = document.getElementById('co-author-count');
+    const CO_FIELDS = [['name', 'Author Name', 'text'], ['designation', 'Designation', 'text'], ['university', 'University/College Name', 'text'], ['phone', 'Contact No', 'tel'], ['email', 'Email', 'email']];
+    function refreshCoCount() {
+      const n = coList.children.length;
+      coCount.textContent = n + (n === 1 ? ' row' : ' rows');
     }
+    function addCoAuthorRow() {
+      const row = document.createElement('div');
+      row.className = 'ms-co-row';
+      row.innerHTML = CO_FIELDS.map(function (f) {
+        return '<div><label>' + f[1] + '</label><input type="' + f[2] + '" data-co="' + f[0] + '" class="form-control" placeholder="' + f[1] + '" aria-label="Co-author ' + f[1] + '" maxlength="200"></div>';
+      }).join('') + '<button type="button" class="ms-remove" aria-label="Remove co-author"><i class="fa-solid fa-xmark"></i></button>';
+      row.querySelector('.ms-remove').addEventListener('click', function () { row.remove(); refreshCoCount(); });
+      coList.appendChild(row);
+      refreshCoCount();
+    }
+    function resetCoAuthors() {
+      coList.innerHTML = '';
+      addCoAuthorRow();
+      addCoAuthorRow();
+    }
+    function readCoAuthors() {
+      return Array.from(coList.children).map(function (row) {
+        const item = {};
+        row.querySelectorAll('input[data-co]').forEach(function (i) { item[i.dataset.co] = i.value.trim(); });
+        return item;
+      }).filter(function (item) { return Object.values(item).some(Boolean); });
+    }
+    document.getElementById('add-author-btn').addEventListener('click', addCoAuthorRow);
+    resetCoAuthors();
+
+    const articleType = document.getElementById('article-type');
+    const otherBox = document.getElementById('other-type-box');
+    articleType.addEventListener('change', function () {
+      otherBox.style.display = articleType.value === 'Other' ? 'block' : 'none';
+    });
 
     // Drag & Drop
     const manuscriptDrop = document.getElementById('manuscript-drop');
@@ -950,37 +740,31 @@
       });
     }
 
-    // Display selected file name and perform instant validation
+    // Show the chosen file, after checking its type and size
     const fileNameDisplay = document.getElementById('file-name-display');
-
-    if (fileInput && fileNameDisplay) {
-      fileInput.addEventListener('change', function (e) {
-        if (this.files && this.files.length > 0) {
-          const file = this.files[0];
-          const fileExt = file.name.split('.').pop().toLowerCase();
-          const allowedExts = ['pdf', 'doc', 'docx'];
-          
-          if (!allowedExts.includes(fileExt)) {
-            showError('Invalid file type! Only PDF, DOC, and DOCX files are allowed.');
-            fileInput.value = '';
-            fileNameDisplay.style.display = 'none';
-            return;
-          }
-          
-          if (file.size > 10 * 1024 * 1024) {
-            showError('File size is too large! Maximum limit is 10MB.');
-            fileInput.value = '';
-            fileNameDisplay.style.display = 'none';
-            return;
-          }
-
-          fileNameDisplay.style.display = 'block';
-          fileNameDisplay.innerHTML = '<i class="fa-solid fa-circle-check" style="color:#10b981; margin-right:6px;"></i> Selected: ' + file.name + ' (' + (file.size / (1024 * 1024)).toFixed(2) + ' MB)';
-        } else {
-          fileNameDisplay.style.display = 'none';
+    function showSelectedFile() {
+      const file = fileInput.files && fileInput.files[0];
+      if (file) {
+        const ext = file.name.split('.').pop().toLowerCase();
+        let problem = '';
+        if (!['pdf', 'doc', 'docx'].includes(ext)) problem = 'Invalid file type! Only PDF, DOC, and DOCX files are allowed.';
+        else if (file.size > 10 * 1024 * 1024) problem = 'File size is too large! Maximum limit is 10MB.';
+        if (problem) {
+          fileInput.value = '';
+          showError(problem);
+          return showSelectedFile();
         }
-      });
+        document.getElementById('file-name-text').textContent = file.name;
+        document.getElementById('file-meta-text').textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB • ' + ext.toUpperCase() + ' Document';
+      }
+      fileNameDisplay.style.display = file ? 'flex' : 'none';
+      document.getElementById('manuscript-drop').style.display = file ? 'none' : '';
     }
+    fileInput.addEventListener('change', showSelectedFile);
+    document.getElementById('remove-file-btn').addEventListener('click', function () {
+      fileInput.value = '';
+      showSelectedFile();
+    });
 
     // Modal Control Helpers
     const loadingOverlay = document.getElementById('loading-modal-overlay');
@@ -1191,43 +975,45 @@
         if (_submitting) return; // prevent double submit
 
         // 1. Client-Side Field Validations
-        const authorName = document.getElementById('author-name').value.trim();
-        const authorEmail = document.getElementById('author-email').value.trim();
-        const journal = document.getElementById('journal-select').value;
-        const paperTitle = document.getElementById('paper-title').value.trim();
-        const declaration = document.getElementById('declaration').checked;
-
-        if (!authorName || !authorEmail || !journal || !paperTitle) {
-          showError('Please fill out all marked fields (*) before submitting.');
-          return;
-        }
-
-
+        const val = (id) => document.getElementById(id).value.trim();
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-        const badCc = Array.from(ccList.querySelectorAll('input')).find((i) => i.value.trim() && !emailRegex.test(i.value.trim()));
-        if (badCc) {
-          showError('Please check this CC email address: ' + badCc.value);
-          return;
-        }
-        if (!emailRegex.test(authorEmail)) {
-          showError('Please provide a valid email address.');
-          return;
-        }
+        const coAuthors = readCoAuthors();
+        const errors = [];
+        const need = (ok, message) => { if (!ok) errors.push(message); };
 
-        if (!fileInput.files || fileInput.files.length === 0) {
-          showError('Please upload your manuscript file (.pdf, .doc, or .docx).');
-          return;
-        }
+        need(val('author-name'), 'Corresponding Author Name is required.');
+        need(val('author-designation'), 'Corresponding Author Designation is required.');
+        need(val('author-university'), 'Corresponding Author University/College Name is required.');
+        need(val('author-phone'), 'Corresponding Author Contact No is required.');
+        need(emailRegex.test(val('author-email')), 'A valid Corresponding Author Email is required.');
+        need(val('author-country'), 'Corresponding Author Country is required.');
+        Array.from(ccList.querySelectorAll('input')).forEach((i) => need(!i.value.trim() || emailRegex.test(i.value.trim()), 'Please check this CC email address: ' + i.value));
+        coAuthors.forEach(function (c) {
+          need(c.name, 'Please enter the name of each co-author whose details you filled.');
+          need(!c.email || emailRegex.test(c.email), 'Please check this co-author email address: ' + c.email);
+        });
+        need(val('journal-select'), 'Journal Name is required.');
+        need(val('paper-title'), 'Manuscript Title is required.');
+        need(val('article-type'), 'Manuscript / Article Type is required.');
+        need(val('article-type') !== 'Other' || val('other-type'), 'Please specify your Manuscript / Article Type.');
+        need(val('research-area'), 'Subject / Research Area is required.');
+        need(fileInput.files && fileInput.files.length, 'Please upload your manuscript file (PDF, DOC, or DOCX).');
+        need(document.getElementById('declaration-contact').checked && document.getElementById('declaration').checked, 'Please check both declaration checkboxes.');
 
-        if (fileInput.files[0].size > 10 * 1024 * 1024) {
-          showError('The selected manuscript is larger than 10 MB. Please upload a smaller file.');
+        const banner = document.getElementById('form-error-banner');
+        const list = document.getElementById('form-error-list');
+        list.innerHTML = '';
+        Array.from(new Set(errors)).forEach(function (message) {
+          const li = document.createElement('li');
+          li.textContent = message;
+          list.appendChild(li);
+        });
+        banner.style.display = errors.length ? 'flex' : 'none';
+        if (errors.length) {
+          banner.scrollIntoView({ behavior: 'smooth', block: 'start' });
           return;
         }
-
-        if (!declaration) {
-          showError('You must agree to the publication ethics and guidelines to submit.');
-          return;
-        }
+        document.getElementById('co-authors-input').value = JSON.stringify(coAuthors);
 
         // All validation passed — lock submit
         _submitting = true;
@@ -1369,13 +1155,13 @@
 
             // Reset form
             form.reset();
-            if (fileNameDisplay) fileNameDisplay.style.display = 'none';
-            
-            // Clean up any extra author fields added dynamically
-            const dynamicAuthorGroups = document.querySelectorAll('#authors-container .author-input-group');
-            dynamicAuthorGroups.forEach((group, index) => {
-              if (index >= 0) group.remove(); // keep only original inputs
-            });
+            countryHidden.value = '';
+            currencyBadge.style.display = 'none';
+            otherBox.style.display = 'none';
+            ccList.innerHTML = '';
+            refreshCc();
+            resetCoAuthors();
+            showSelectedFile();
           } else {
             const errMsg = response.message || 'Failed to submit manuscript. Please try again.';
             const errDetail = xhr.status !== 200 ? `HTTP ${xhr.status}` : undefined;
