@@ -15,19 +15,6 @@
   .submit-page p { margin: 0; }
   .ms-wrap { max-width: 1280px; margin: 0 auto; padding: 0 24px; width: 100%; }
 
-  .ms-hero { background: linear-gradient(135deg, #0b192c, #112544 55%, #172e54); color: #fff; padding: 130px 0 72px; }
-  .ms-crumb { font-size: .85rem; color: #cbd5e1; margin-bottom: 20px; }
-  .ms-crumb a { color: #cbd5e1; text-decoration: none; }
-  .ms-crumb strong { color: var(--gold); }
-  .ms-hero-text { max-width: 760px; }
-  .ms-badge { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 30px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15); color: #fcd34d; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 16px; }
-  .submit-page .ms-hero h1 { font-size: clamp(2rem, 4.5vw, 3rem); font-weight: 800; line-height: 1.15; color: #fff; }
-  .ms-hero h1 span { background: linear-gradient(90deg, #fcd34d, #fbbf24, #67e8f9); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .submit-page .ms-hero p { margin-top: 16px; color: #cbd5e1; font-size: 1.05rem; line-height: 1.65; }
-  .ms-hero p strong { color: #fff; }
-  .ms-trust { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
-  .ms-trust span { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 12px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.15); font-size: .875rem; font-weight: 600; }
-
   .ms-wrap.ms-steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: -28px; position: relative; z-index: 2; }
   .ms-step { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; box-shadow: 0 2px 8px rgba(15,23,42,.06); }
   .ms-step b { width: 40px; height: 40px; flex-shrink: 0; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: #eff6ff; color: var(--primary); }
@@ -143,6 +130,70 @@
   }
   @media (max-width: 520px) {
     .ms-wrap.ms-steps, .ms-co-row { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* Hero Section matched to contact.ejs */
+  .submit-hero {
+    background: var(--navy);
+    color: white;
+    padding: 150px 20px 100px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-mesh {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: 0;
+    background: radial-gradient(circle at 20% 50%, rgba(37, 99, 235, 0.2) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(251, 191, 36, 0.15) 0%, transparent 50%);
+    animation: pulseMesh 10s infinite alternate;
+  }
+
+  @keyframes pulseMesh {
+    0% { transform: scale(1); opacity: 0.8; }
+    100% { transform: scale(1.1); opacity: 1; }
+  }
+
+  .hero-content {
+    max-width: 1200px; margin: 0 auto;
+    position: relative; z-index: 1;
+    display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 50px; align-items: center;
+  }
+
+  .breadcrumb { font-size: 0.9rem; color: #94a3b8; margin-bottom: 20px; }
+  .breadcrumb a { color: #cbd5e1; text-decoration: none; }
+
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    padding: 8px 16px; border-radius: 30px; font-size: 0.9rem; margin-bottom: 20px;
+    backdrop-filter: blur(10px); color: var(--gold);
+  }
+
+  .submit-hero h1 { font-family: 'Outfit', sans-serif; font-size: 3.5rem; font-weight: 800; line-height: 1.2; margin-bottom: 20px; background: linear-gradient(to right, #fff, #cbd5e1); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .submit-hero p { font-size: 1.2rem; color: #94a3b8; line-height: 1.6; margin-bottom: 40px; }
+
+  .hero-visual { position: relative; height: 400px; perspective: 1000px; }
+  .floating-bubble {
+    position: absolute; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+    padding: 20px; border-radius: 16px; backdrop-filter: blur(10px); box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    display: flex; align-items: center; gap: 15px;
+  }
+  .fb-1 { top: 40px; right: 20px; animation: floatCard 6s infinite alternate ease-in-out; }
+  .fb-2 { bottom: 60px; left: 0; background: linear-gradient(135deg, rgba(37,99,235,0.2), rgba(30,64,175,0.4)); animation: floatCard 5s infinite alternate-reverse ease-in-out; }
+  .fb-3 { top: 200px; right: -20px; border-color: var(--gold); animation: floatCard 7s infinite alternate ease-in-out; }
+  .fb-icon { background: white; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; color: var(--primary); }
+
+  @keyframes floatCard {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(-20px); }
+  }
+
+  @media (max-width: 992px) {
+    .hero-content { grid-template-columns: 1fr; text-align: center; }
+    .hero-visual { display: none; }
+    .submit-hero h1 { font-size: 3rem; }
+    .sub-subtitle { margin: 0 auto 40px; }
+    .hero-stats { justify-content: center; }
   }
 
   /* Premium Modal styling */
@@ -261,17 +312,44 @@
   var submitJournals = (locals.activeJournals || []);
   var preJ = typeof preselectedJournal !== 'undefined' && preselectedJournal ? preselectedJournal : 'SGMRJ';
 %>
-  <section class="ms-hero">
-    <div class="ms-wrap">
-      <nav class="ms-crumb" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <strong>Submit Paper</strong></nav>
-      <div class="ms-hero-text">
-        <div class="ms-badge"><i class="fa-solid fa-file-arrow-up"></i> Submit Your Paper</div>
-        <h1>Submit Your <span>Research Manuscript</span></h1>
-        <p>Share your original scholarly research with the global academic community. Our editorial board ensures a transparent, double-blind peer-review turnaround within <strong>7–15 working days</strong>.</p>
-        <div class="ms-trust">
-          <span><i class="fa-regular fa-clock" style="color:#fbbf24;"></i> 7–15 Day Review</span>
-          <span><i class="fa-solid fa-unlock-keyhole" style="color:#67e8f9;"></i> Open Access</span>
-          <span><i class="fa-solid fa-certificate" style="color:#34d399;"></i> ISSN Registered</span>
+  <!-- HERO SECTION -->
+  <section class="submit-hero">
+    <div class="hero-mesh"></div>
+    <div class="hero-content">
+      <div class="hero-text gs-reveal">
+        <div class="breadcrumb"><a href="/">Home</a> › Submit Paper</div>
+        <div class="hero-badge"><i class="fa-solid fa-file-arrow-up"></i> Submit Your Paper</div>
+        <h1>Submit Your<br>Research Manuscript</h1>
+        <p class="sub-subtitle">Fill out the submission form below to submit your manuscript for peer review and publication consideration. We respond within 7–15 working days.</p>
+        
+        <div class="hero-stats">
+          <div class="hero-stat-card"><i class="fa-solid fa-bolt stat-icon"></i> <span class="stat-text" style="color:white;">7–15 Day Review</span></div>
+          <div class="hero-stat-card"><i class="fa-solid fa-lock-open stat-icon"></i> <span class="stat-text" style="color:white;">Open Access</span></div>
+          <div class="hero-stat-card"><i class="fa-solid fa-certificate stat-icon"></i> <span class="stat-text" style="color:white;">ISSN Registered</span></div>
+        </div>
+      </div>
+      
+      <div class="hero-visual gs-reveal">
+        <div class="floating-bubble fb-1">
+          <div class="fb-icon"><i class="fa-solid fa-file-signature"></i></div>
+          <div>
+            <div style="font-weight:700;color:white;">Submit Manuscript</div>
+            <div style="font-size:0.8rem;color:#cbd5e1;">Word Format</div>
+          </div>
+        </div>
+        <div class="floating-bubble fb-2">
+          <div class="fb-icon" style="color:#10b981;"><i class="fa-solid fa-microscope"></i></div>
+          <div>
+            <div style="font-weight:700;color:white;">Peer Review</div>
+            <div style="font-size:0.8rem;color:#cbd5e1;">Double-Blind</div>
+          </div>
+        </div>
+        <div class="floating-bubble fb-3">
+          <div class="fb-icon" style="color:var(--gold);"><i class="fa-solid fa-check-double"></i></div>
+          <div>
+            <div style="font-weight:700;color:white;">Publishing</div>
+            <div style="font-size:0.8rem;color:#cbd5e1;">Global Visibility</div>
+          </div>
         </div>
       </div>
     </div>
