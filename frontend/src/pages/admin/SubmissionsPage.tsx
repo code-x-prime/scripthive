@@ -71,8 +71,17 @@ interface AdminCreateModalProps {
 
 const EMPTY_FORM = {
   journalId: "", title: "", authorName: "", authorEmail: "",
-  authorPhone: "", coAuthors: "", affiliations: "", articleType: "Research", country: "", state: "",
+  authorPhone: "", affiliations: "", articleType: "Research Article", country: "",
 };
+
+/** Answers that are not columns of a submission; sent together as "details". */
+const EMPTY_EXTRA = { designation: "", researchArea: "", editorMessage: "", otherType: "" };
+const EMPTY_CO_AUTHOR = { name: "", designation: "", university: "", phone: "", email: "" };
+const CO_AUTHOR_FIELDS = [
+  ["name", "Author name"], ["designation", "Designation"], ["university", "University/College"],
+  ["phone", "Contact no"], ["email", "Email"],
+] as const;
+const ARTICLE_TYPES = ["Research Article", "Review Article", "Case Study", "Conference Paper", "Short Communication", "Other"];
 
 interface AddonService { id: string; label: string; price: number; currency: string; enabled: boolean }
 
@@ -86,6 +95,8 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
   const [error, setError]           = useState("");
   const overlayRef = useRef<HTMLDivElement>(null);
   const [ccEmails, setCcEmails] = useState<string[]>([]);
+  const [extra, setExtra] = useState(EMPTY_EXTRA);
+  const [coAuthorRows, setCoAuthorRows] = useState([EMPTY_CO_AUTHOR, EMPTY_CO_AUTHOR]);
   const [titleTaken, setTitleTaken] = useState<{ title: string; message: string } | null>(null);
   const typedTitle = form.title.trim();
   const titleWarning = titleTaken && titleTaken.title === typedTitle ? titleTaken.message : "";
@@ -113,6 +124,12 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
   const set = (k: keyof typeof EMPTY_FORM) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
+  const setExtraField = (k: keyof typeof EMPTY_EXTRA) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+    setExtra((x) => ({ ...x, [k]: e.target.value }));
+
+  const setCoAuthor = (index: number, k: keyof typeof EMPTY_CO_AUTHOR, value: string) =>
+    setCoAuthorRows((rows) => rows.map((row, i) => (i === index ? { ...row, [k]: value } : row)));
+
   const onPickFile = (f: File | null) => {
     const allowedExts = [".pdf", ".doc", ".docx", ".xls", ".xlsx"];
     const ext = f ? f.name.toLowerCase().slice(f.name.lastIndexOf(".")) : "";
@@ -131,8 +148,17 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
     if (!form.journalId || !form.title.trim() || !form.authorName.trim() || !form.authorEmail.trim()) {
       setError("Fill in all required fields."); return;
     }
+    const coAuthors = coAuthorRows.filter((row) => Object.values(row).some((v) => v.trim()));
+    if (coAuthors.some((row) => !row.name.trim())) {
+      setError("Enter the name of each co-author whose details you filled."); return;
+    }
     const fd = new FormData();
     Object.entries(form).forEach(([k, v]) => { if (v.trim()) fd.append(k, v.trim()); });
+    if (form.articleType === "Other" && extra.otherType.trim()) fd.set("articleType", `Other (${extra.otherType.trim()})`);
+    // Commas separate names on certificates, so they are removed from inside a name
+    const names = coAuthors.map((row) => row.name.replace(/[,;]+/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean);
+    if (names.length) fd.append("coAuthors", names.join("; "));
+    fd.append("details", JSON.stringify({ ...extra, coAuthors }));
     if (file) fd.append("manuscript", file);
     const cc = ccEmails.map((e) => e.trim()).filter(Boolean);
     if (cc.length) fd.append("ccEmails", cc.join(","));
@@ -185,21 +211,46 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
               </label>
               <div className="sm:col-span-2"><CcEmailsInput value={ccEmails} onChange={setCcEmails} /></div>
               <label className="block text-sm font-medium text-gray-700">
-                Phone
-                <input value={form.authorPhone} onChange={set("authorPhone")}
-                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm" />
+                Designation
+                <input value={extra.designation} onChange={setExtraField("designation")} 
+                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
               </label>
               <label className="block text-sm font-medium text-gray-700">
-                Co-authors
-                <input value={form.coAuthors} onChange={set("coAuthors")} placeholder="Name1; Name2"
-                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm" />
+                University/College name
+                <input value={form.affiliations} onChange={set("affiliations")} 
+                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
+              </label>
+              <label className="block text-sm font-medium text-gray-700">
+                Contact no
+                <input value={form.authorPhone} onChange={set("authorPhone")} type="tel"
+                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
+              </label>
+              <label className="block text-sm font-medium text-gray-700">
+                Country
+                <input value={form.country} onChange={set("country")} placeholder="e.g. India"
+                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
               </label>
             </div>
-            <label className="block text-sm font-medium text-gray-700">
-              Affiliation
-              <textarea value={form.affiliations} onChange={set("affiliations")} rows={2}
-                className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm" />
-            </label>
+          </section>
+
+          <section className="space-y-3 border-t border-gray-100 pt-4">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-500">Co-author information (if any)</h3>
+              <button type="button" onClick={() => setCoAuthorRows((rows) => [...rows, EMPTY_CO_AUTHOR])}
+                className="text-sm font-medium text-green-700 hover:underline">+ Add co-author</button>
+            </div>
+            {coAuthorRows.map((row, i) => (
+              <div key={i} className="grid gap-2 rounded-lg border border-gray-200 p-3 sm:grid-cols-2">
+                {CO_AUTHOR_FIELDS.map(([k, label]) => (
+                  <input key={k} value={row[k]} onChange={(e) => setCoAuthor(i, k, e.target.value)}
+                    type={k === "email" ? "email" : k === "phone" ? "tel" : "text"}
+                    placeholder={label} aria-label={`Co-author ${i + 1} ${label}`}
+                    className="h-9 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
+                ))}
+                <button type="button" onClick={() => setCoAuthorRows((rows) => rows.filter((_, x) => x !== i))}
+                  className="justify-self-start text-xs text-red-500 hover:underline sm:justify-self-end">Remove</button>
+              </div>
+            ))}
           </section>
 
           <section className="space-y-4 border-t border-gray-100 pt-4">
@@ -222,25 +273,30 @@ const AdminCreateModal = ({ onClose, onCreated }: AdminCreateModalProps) => {
             )}
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block text-sm font-medium text-gray-700">
-                Article type
+                Manuscript / Article type
                 <select value={form.articleType} onChange={set("articleType")}
-                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm">
-                  <option value="Research">Research</option>
-                  <option value="Review">Review</option>
-                  <option value="Case Study">Case Study</option>
+                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500">
+                  {ARTICLE_TYPES.map((type) => <option key={type} value={type}>{type}</option>)}
                 </select>
               </label>
               <label className="block text-sm font-medium text-gray-700">
-                Country
-                <input value={form.country} onChange={set("country")} placeholder="e.g. India"
-                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm" />
+                Subject / Research area
+                <input value={extra.researchArea} onChange={setExtraField("researchArea")}
+                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
               </label>
-              <label className="block text-sm font-medium text-gray-700">
-                State / Province
-                <input value={form.state} onChange={set("state")} placeholder="e.g. Maharashtra"
-                  className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm" />
-              </label>
+              {form.articleType === "Other" && (
+                <label className="block text-sm font-medium text-gray-700">
+                  Specify other article type
+                  <input value={extra.otherType} onChange={setExtraField("otherType")}
+                    className="mt-1 h-10 w-full rounded-lg border border-gray-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
+                </label>
+              )}
             </div>
+            <label className="block text-sm font-medium text-gray-700">
+              Special message for editor <span className="text-gray-400">(if any)</span>
+              <textarea value={extra.editorMessage} onChange={setExtraField("editorMessage")} rows={3}
+                className="mt-1 w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500" />
+            </label>
             <div>
               <p className="text-sm font-medium text-gray-700">Manuscript PDF <span className="text-gray-400">(optional)</span></p>
               <label className="mt-1 flex cursor-pointer items-center gap-3 rounded-xl border-2 border-dashed border-gray-200 bg-gray-50/50 px-4 py-4 hover:border-green-300 hover:bg-green-50/30">
