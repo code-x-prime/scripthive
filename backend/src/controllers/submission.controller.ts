@@ -1,4 +1,5 @@
 import { loadCcEmails, parseCcEmails, saveCcEmails } from "../utils/ccEmails.js";
+import { pageClashMessage } from "../utils/pageClash.js";
 import { alreadySubmittedDetails, findTitleOwner, normalizeTitle, TitleTakenError, titleTakenMessage } from "../utils/duplicateTitle.js";
 import type { Request, Response } from "express";
 import { Prisma } from "@prisma/client";
@@ -50,6 +51,19 @@ export const updatePublishedArticle = async (req: Request, res: Response): Promi
   if (affiliations !== undefined) data.affiliations = affiliations || null;
   if (pageStart !== undefined) data.pageStart = pageStart;
   if (pageEnd !== undefined) data.pageEnd = pageEnd;
+
+  // Checked only when the pages change, so other fields stay editable on older overlapping articles.
+  if (pageStart != null) {
+    const current = await prisma.submission.findUnique({ where: { id }, select: { issueId: true, pageStart: true, pageEnd: true } });
+    const end = pageEnd ?? pageStart;
+    if (current?.issueId && (current.pageStart !== pageStart || (current.pageEnd ?? current.pageStart) !== end)) {
+      const clash = await pageClashMessage(current.issueId, pageStart, end, id);
+      if (clash) {
+        res.status(409).json({ message: clash });
+        return;
+      }
+    }
+  }
   if (slug !== undefined) data.slug = slug || null;
   const updated = await prisma.submission.update({ where: { id }, data });
   void writeAuditLog({

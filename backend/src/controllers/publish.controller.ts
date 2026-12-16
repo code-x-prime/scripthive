@@ -8,6 +8,7 @@ import { generateUniqueArticleSlug } from "../utils/uniqueArticleSlug.js";
 import { writeAuditLog } from "../utils/auditLog.js";
 import type { AuthRequest } from "../middlewares/auth.middleware.js";
 import { uploadToR2 } from "../utils/r2Upload.js";
+import { pageClashMessage } from "../utils/pageClash.js";
 import { statusChangeData } from "../utils/submissionStatus.js";
 
 export const listVolumesForJournal = async (req: Request, res: Response): Promise<void> => {
@@ -193,6 +194,12 @@ export const publishArticle = async (req: Request, res: Response): Promise<void>
     const pageParts = pageNo.split("-");
     const pageStart = parseInt(pageParts[0] ?? "1") || 1;
     const pageEnd = parseInt(pageParts[1] ?? String(pageStart)) || pageStart;
+
+    const clash = await pageClashMessage(issueRecord.id, pageStart, pageEnd, submissionId);
+    if (clash) {
+      res.status(409).json({ message: clash });
+      return;
+    }
 
     let finalDoiLink: string | null = null;
     if (assignDoi) {
