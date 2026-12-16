@@ -103,6 +103,34 @@ app.get('/', (req, res) => {
     res.render('index');
 });
 
+// Search engines and Google Scholar: everything public may be crawled
+const SITE_URL = 'https://scripthive.org';
+
+app.get('/robots.txt', (req, res) => {
+    res.type('text/plain').send(`User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
+});
+
+// Built from the published articles on each request, so a new article appears without a deploy
+app.get('/sitemap.xml', async (req, res) => {
+    const paths = ['/', '/about', '/journals', '/services', '/guidelines', '/policies', '/issn', '/contact', '/submit'];
+    for (const journal of await getActiveJournals()) {
+        const jid = journal.abbr || journal.id;
+        paths.push(`/${jid}`, `/${jid}/archives`);
+        for (const volume of await fetchArchive(jid)) {
+            for (const issue of volume.issues || []) {
+                for (const part of issue.parts || []) {
+                    for (const article of part.articles || []) {
+                        if (article.slug) paths.push(`/article/${article.slug.split('/').map(encodeURIComponent).join('/')}`);
+                    }
+                }
+            }
+        }
+    }
+    const xml = (value) => value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/'/g, '&apos;');
+    res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+        paths.map((u) => `  <url><loc>${xml(SITE_URL + u)}</loc></url>`).join('\n') + '\n</urlset>\n');
+});
+
 // Pages Routes
 app.get('/about', (req, res) => res.render('pages/about'));
 app.get('/contact', (req, res) => res.render('pages/contact'));
