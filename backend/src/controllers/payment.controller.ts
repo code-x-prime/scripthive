@@ -61,7 +61,14 @@ async function markInvoicePaid(
   if (invoice.submissionId) {
     await prisma.submission.updateMany({
       where: { id: invoice.submissionId },
-      data: { paymentStatus: "Paid", paymentMethod: method, paymentId, paidAt: new Date(), productionStatus: "ReadyForPreparation", advancePaid: true, advancePaidAt: new Date() }
+      data: { paymentStatus: "Paid", paymentMethod: method, paymentId, paidAt: new Date(), advancePaid: true, advancePaidAt: new Date() }
+    });
+  }
+  // Only an Accepted paper enters the production queue; others join it on acceptance.
+  if (invoice.submissionId) {
+    await prisma.submission.updateMany({
+      where: { id: invoice.submissionId, status: "Accepted", productionStatus: null },
+      data: { productionStatus: "ReadyForPreparation" }
     });
   }
   void writeAuditLog({

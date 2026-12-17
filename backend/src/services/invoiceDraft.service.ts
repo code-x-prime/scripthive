@@ -69,6 +69,9 @@ export async function handleAcceptance(submissionId: string): Promise<void> {
   const sub = await prisma.submission.findUnique({ where: { id: submissionId }, include: { journal: true } });
   if (!sub) return;
   if (sub.paymentStatus === "Paid") {
+    if (!sub.productionStatus) {
+      await prisma.submission.update({ where: { id: submissionId }, data: { productionStatus: "ReadyForPreparation" } });
+    }
     await sendAcceptanceIfPaid(submissionId);
     return;
   }

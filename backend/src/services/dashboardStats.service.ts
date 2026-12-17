@@ -64,7 +64,7 @@ export async function computeDashboardStats(): Promise<DashboardStatsPayload> {
     // pendingPreparation = in active production pipeline (preparation or upload stage)
     prisma.submission.count({
       where: {
-        status: { not: "Published" },
+        status: "Accepted",
         productionStatus: { in: ["ReadyForPreparation", "ReadyForUpload"] }
       }
     }),
@@ -119,14 +119,14 @@ export async function computeDashboardStats(): Promise<DashboardStatsPayload> {
     prisma.submission.count({
       where: {
         updatedAt: { gte: thisMonthStart, lt: nextMonthStart },
-        status: { not: "Published" },
+        status: "Accepted",
         productionStatus: { in: ["ReadyForPreparation", "ReadyForUpload"] }
       }
     }),
     prisma.submission.count({
       where: {
         updatedAt: { gte: lastMonthStart, lt: lastMonthEnd },
-        status: { not: "Published" },
+        status: "Accepted",
         productionStatus: { in: ["ReadyForPreparation", "ReadyForUpload"] }
       }
     })

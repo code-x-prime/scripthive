@@ -218,9 +218,12 @@ export const markInvoicePaidManual = async (req: Request, res: Response): Promis
       data: {
         paymentStatus: "Paid",
         paymentMethod: resolvedMethod,
-        paidAt: now,
-        productionStatus: "ReadyForPreparation"
+        paidAt: now
       }
+    });
+    await prisma.submission.updateMany({
+      where: { id: invoice.submissionId, status: "Accepted", productionStatus: null },
+      data: { productionStatus: "ReadyForPreparation" }
     });
   }
 

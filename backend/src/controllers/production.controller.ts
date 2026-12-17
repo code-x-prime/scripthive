@@ -7,7 +7,10 @@ export const listProductionStage = (stage: ProductionStage) => {
     const rows = await prisma.submission.findMany({
       // Already-published papers have left the production pipeline, so keep them
       // out of every stage queue even if their productionStatus was never advanced.
-      where: { productionStatus: stage, status: { not: "Published" } },
+      where: {
+        productionStatus: stage,
+        status: stage === "ReadyToPublished" ? { not: "Published" } : "Accepted"
+      },
       include: { journal: true, invoices: true },
       orderBy: { updatedAt: "desc" }
     });
