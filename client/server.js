@@ -252,6 +252,43 @@ async function fetchEditorialBoard(journalId) {
 // Invoice Route
 app.get('/invoice', (req, res) => res.render('invoice'));
 
+// Per-article <title>, description, canonical, Google Scholar citation_* tags and JSON-LD
+const escAttr = (v) => String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function articleSeo(a, req) {
+    const base = 'https://scripthive.org';
+    const slug = a.slug || a.doiRecord?.doi || a.id;
+    const canonical = base + '/article/' + (a.slug ? encodeURIComponent(a.slug) : String(slug).split('/').map(encodeURIComponent).join('/'));
+    const plain = String(a.abstract || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+    const description = (plain || a.title || '').slice(0, 300);
+    const journal = a.journal?.name || a.journalId || 'ScriptHive Publication';
+    const authors = [a.authorName, ...String(a.coAuthors || '').split(',')].map(x => String(x || '').trim()).filter(Boolean);
+    const vol = a.part?.issue?.volume, iss = a.part?.issue;
+    const apiBase = process.env.SCRIPTHIVE_API_URL || 'http://localhost:3001';
+    const pdf = a.pdfPublicPath ? (String(a.pdfPublicPath).startsWith('http') ? a.pdfPublicPath : apiBase.replace('http://localhost:3001', 'https://api.scripthive.org') + '/' + a.pdfPublicPath) : '';
+    const date = a.pubDate ? new Date(a.pubDate) : null;
+    const m = [['citation_title', a.title], ['citation_journal_title', journal]];
+    authors.forEach(n => m.push(['citation_author', n]));
+    if (date && !isNaN(date)) m.push(['citation_publication_date', date.toISOString().slice(0, 10).replace(/-/g, '/')]);
+    if (vol) m.push(['citation_volume', vol.number]);
+    if (iss) m.push(['citation_issue', iss.number]);
+    if (a.pageStart) m.push(['citation_firstpage', a.pageStart]);
+    if (a.pageEnd) m.push(['citation_lastpage', a.pageEnd]);
+    if (a.doiRecord?.doi) m.push(['citation_doi', a.doiRecord.doi]);
+    if (a.keywords) m.push(['citation_keywords', a.keywords]);
+    m.push(['citation_abstract_html_url', canonical]);
+    if (pdf) m.push(['citation_pdf_url', pdf]);
+    m.push(['citation_language', 'en']);
+    const ld = { '@context': 'https://schema.org', '@type': 'ScholarlyArticle', headline: a.title, name: a.title, description, url: canonical,
+        author: authors.map(name => ({ '@type': 'Person', name })), isPartOf: { '@type': 'Periodical', name: journal },
+        publisher: { '@type': 'Organization', name: 'ScriptHive Publication' } };
+    if (date && !isNaN(date)) ld.datePublished = date.toISOString().slice(0, 10);
+    if (a.doiRecord?.doi) ld.sameAs = 'https://doi.org/' + a.doiRecord.doi;
+    const extra = m.map(([k, v]) => '<meta name="' + k + '" content="' + escAttr(v) + '">').join('\n  ')
+        + '\n  <meta property="og:title" content="' + escAttr(a.title) + '">\n  <meta property="og:type" content="article">\n  <meta property="og:url" content="' + escAttr(canonical) + '">'
+        + '\n  <script type="application/ld+json">' + JSON.stringify(ld).replace(/</g, '\\u003c') + '</script>';
+    return { title: String(a.title) + ' | ' + journal, description, canonical, extra };
+}
+
 // Public article page — wildcard (Express 5 named splat) so DOI slugs
 // containing "/" (e.g. 10.55662/SGMRJ...) still match instead of 404ing.
 app.get('/article/*slug', async (req, res) => {
@@ -262,7 +299,7 @@ app.get('/article/*slug', async (req, res) => {
         const resp = await fetch(`${apiUrl}/api/archive/article/${encodeURIComponent(slug)}`);
         if (!resp.ok) { res.status(404).render('pages/404'); return; }
         const article = await resp.json();
-        res.render('article', { article });
+        res.render('article', { article, seo: articleSeo(article, req) });
     } catch {
         res.status(500).send('Server error');
     }

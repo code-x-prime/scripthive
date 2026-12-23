@@ -4,9 +4,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ScriptHive Publication | International Research Journals Publisher</title>
+  <title><%= typeof seo !== "undefined" ? seo.title : "ScriptHive Publication | International Research Journals Publisher" %></title>
+  <% if (typeof seo !== "undefined") { %><meta name="description" content="<%= seo.description %>">
+  <link rel="canonical" href="<%= seo.canonical %>">
+  <%- seo.extra %><% } else { %>
   <meta name="description"
     content="ScriptHive Publication offers peer-reviewed international journals across multiple disciplines. Submit your research paper and get published with ISSN-supported journals.">
+  <% } %>
   <meta name="keywords"
     content="research journal, peer reviewed, open access, ISSN, submit paper, Publication , academic publishing">
   <meta property="og:title" content="ScriptHive Publication">
