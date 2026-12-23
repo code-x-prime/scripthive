@@ -7,6 +7,8 @@ import { setMediaTokenGetter } from "@/services/media.service";
 import { uploadMediaFile } from "@/services/media.service";
 
 interface EditorialMember {
+  designation?: string;
+  details?: string[];
   id: string;
   name: string;
   role: string;
@@ -29,6 +31,8 @@ interface JournalAdmin {
 }
 
 type MemberForm = {
+  designation: string;
+  details: string[];
   name: string;
   role: string;
   institution: string;
@@ -38,6 +42,8 @@ type MemberForm = {
 };
 
 const emptyMemberForm = (): MemberForm => ({
+  designation: "",
+  details: [""],
   name: "",
   role: "",
   institution: "",
@@ -172,6 +178,8 @@ export const JournalsManagePage = () => {
     setSaving(true);
     try {
       const body = {
+        designation: memberForm.designation.trim(),
+        details: memberForm.details.map((d) => d.trim()).filter(Boolean),
         name: memberForm.name.trim(),
         role: memberForm.role.trim(),
         institution: memberForm.institution.trim(),
@@ -436,24 +444,32 @@ export const JournalsManagePage = () => {
                       </div>
                     </div>
                     <div className="mb-3 grid gap-3 sm:grid-cols-3">
-                      <input
-                        placeholder="Full Name *"
-                        value={memberForm.name}
-                        onChange={(e) => setMemberForm((p) => ({ ...p, name: e.target.value }))}
-                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
-                      />
                       <select
                         value={memberForm.role}
                         onChange={(e) => setMemberForm((p) => ({ ...p, role: e.target.value }))}
                         className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
                       >
-                        <option value="">Select Designation *</option>
+                        <option value="">Select Role *</option>
                         <option value="Editor-in-Chief">Editor-in-Chief</option>
                         <option value="Managing Editor">Managing Editor</option>
                         <option value="Associate Editor">Associate Editor</option>
                         <option value="Editorial Board Member">Editorial Board Member</option>
                         <option value="Advisory Board Member">Advisory Board Member</option>
                       </select>
+                    </div>
+                    <div className="mb-3 grid gap-3 sm:grid-cols-3">
+                      <input
+                        placeholder="Full Name *"
+                        value={memberForm.name}
+                        onChange={(e) => setMemberForm((p) => ({ ...p, name: e.target.value }))}
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                      />
+                      <input
+                        placeholder="Designation (type manually)"
+                        value={memberForm.designation}
+                        onChange={(e) => setMemberForm((p) => ({ ...p, designation: e.target.value }))}
+                        className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                      />
                       <input
                         placeholder="Institution *"
                         value={memberForm.institution}
@@ -492,6 +508,38 @@ export const JournalsManagePage = () => {
                           />
                         </div>
                       </label>
+                    </div>
+                    <div className="mb-3 space-y-2">
+                      {memberForm.details.map((d, i) => (
+                        <div key={i} className="flex items-start gap-2">
+                          <textarea
+                            rows={2}
+                            placeholder="Other Details (type manually)"
+                            value={d}
+                            onChange={(e) => setMemberForm((p) => ({ ...p, details: p.details.map((x, j) => (j === i ? e.target.value : x)) }))}
+                            className="flex-1 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-green-500"
+                          />
+                          {memberForm.details.length > 1 && (
+                            <button
+                              type="button"
+                              aria-label="Remove detail"
+                              onClick={() => setMemberForm((p) => ({ ...p, details: p.details.filter((_, j) => j !== i) }))}
+                              className="rounded-lg border border-slate-200 p-2 text-slate-500 hover:bg-slate-100"
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          )}
+                        </div>
+                      ))}
+                      {memberForm.details.length < 5 && (
+                        <button
+                          type="button"
+                          onClick={() => setMemberForm((p) => ({ ...p, details: [...p.details, ""] }))}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50"
+                        >
+                          <Plus size={12} /> Add another detail
+                        </button>
+                      )}
                     </div>
                     <div className="flex gap-2">
                       <button
@@ -573,6 +621,8 @@ export const JournalsManagePage = () => {
                                   onClick={() => {
                                     setEditingMember(member.id);
                                     setMemberForm({
+                                      designation: member.designation ?? "",
+                                      details: member.details?.length ? member.details : [""],
                                       name: member.name,
                                       role: member.role,
                                       institution: member.institution,

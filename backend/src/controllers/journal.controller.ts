@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "../config/prisma.js";
+import { deleteEditorialExtras, parseEditorialExtras, saveEditorialExtras, withEditorialExtras } from "../utils/editorialExtras.js";
 
 export const listJournalsAdmin = async (_req: Request, res: Response): Promise<void> => {
   const publishedCounts = await prisma.submission.groupBy({
@@ -13,12 +14,14 @@ export const listJournalsAdmin = async (_req: Request, res: Response): Promise<v
     orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
     include: { editorialBoard: { orderBy: { sortOrder: "asc" } } } as never
   });
-  res.json(
-    journals.map((j) => ({
+  const out = await Promise.all(
+    journals.map(async (j) => ({
       ...j,
+      editorialBoard: await withEditorialExtras(((j as unknown as { editorialBoard?: { id: string }[] }).editorialBoard) ?? []),
       publishedPaperCount: countMap[j.id] ?? 0
     }))
   );
+  res.json(out);
 };
 
 export const updateJournalIssn = async (req: Request, res: Response): Promise<void> => {
@@ -153,7 +156,7 @@ export const listEditorialBoard = async (req: Request, res: Response): Promise<v
     where: { journalId },
     orderBy: { sortOrder: "asc" }
   });
-  res.json(members);
+  res.json(await withEditorialExtras(members));
 };
 
 export const addEditorialMember = async (req: Request, res: Response): Promise<void> => {
@@ -178,7 +181,9 @@ export const addEditorialMember = async (req: Request, res: Response): Promise<v
         sortOrder: count
       }
     });
-    res.status(201).json(member);
+    const extras = parseEditorialExtras(req.body as Record<string, unknown>);
+    await saveEditorialExtras(member.id, extras);
+    res.status(201).json({ ...member, ...extras });
   } catch (e) {
     res.status(400).json({ message: e instanceof Error ? e.message : "Invalid member data" });
   }
@@ -218,7 +223,9 @@ export const updateEditorialMember = async (req: Request, res: Response): Promis
       data.photoUrl = body.photoUrl ? String(body.photoUrl).trim() || null : null;
     }
     const updated = await prisma.editorialBoardMember.update({ where: { id: memberId }, data });
-    res.json(updated);
+    const extras = parseEditorialExtras(body);
+    await saveEditorialExtras(memberId, extras);
+    res.json({ ...updated, ...extras });
   } catch (e) {
     res.status(400).json({ message: e instanceof Error ? e.message : "Invalid member data" });
   }
@@ -235,5 +242,6 @@ export const removeEditorialMember = async (req: Request, res: Response): Promis
     return;
   }
   await prisma.editorialBoardMember.delete({ where: { id: memberId } });
+  await deleteEditorialExtras(memberId);
   res.json({ message: "Removed" });
 };
