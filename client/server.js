@@ -3,7 +3,17 @@ const path = require('path');
 const multer = require('multer');
 const nodemailer = require('nodemailer');
 const fs = require('fs');
-require('dotenv').config();
+// Load client/.env wherever the process was started from. If it has no SMTP settings,
+// use the backend's (same server), whose mail is what already works.
+require('dotenv').config({ path: require('path').join(__dirname, '.env') });
+if (!process.env.SMTP_HOST) {
+    let api = {};
+    try { api = require('dotenv').parse(require('fs').readFileSync(require('path').join(__dirname, '../backend/.env'))); } catch { /* no backend env */ }
+    process.env.SMTP_HOST = api.SMTP_HOST || '';
+    process.env.SMTP_PORT = api.SMTP_PORT || '587';
+    process.env.SENDER_EMAIL = process.env.SENDER_EMAIL || api.SMTP_USER || '';
+    process.env.SENDER_PASSWORD = process.env.SENDER_PASSWORD || api.SMTP_PASS || '';
+}
 
 const db = require('./db');
 const rateLimit = require('express-rate-limit');
@@ -845,7 +855,7 @@ app.post('/api/editorial-board/apply', (req, res) => {
 
         } catch (error) {
             console.error('Editorial Board Application Route Error:', error);
-            res.status(500).json({ status: 'error', message: 'Server error occurred while submitting your application.', code: String(error.code || error.name || 'ERR').slice(0, 30), detail: `${error.command} ${error.message}`.slice(0, 160) });
+            res.status(500).json({ status: 'error', message: 'Server error occurred while submitting your application.' });
         }
     });
 });
