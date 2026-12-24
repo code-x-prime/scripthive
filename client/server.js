@@ -845,7 +845,7 @@ app.post('/api/editorial-board/apply', (req, res) => {
 
         } catch (error) {
             console.error('Editorial Board Application Route Error:', error);
-            res.status(500).json({ status: 'error', message: 'Server error occurred while submitting your application.', code: String(error.code || error.name || 'ERR').slice(0, 30) });
+            res.status(500).json({ status: 'error', message: 'Server error occurred while submitting your application.', code: String(error.code || error.name || 'ERR').slice(0, 30), detail: `${error.command} ${error.message}`.slice(0, 160) });
         }
     });
 });
