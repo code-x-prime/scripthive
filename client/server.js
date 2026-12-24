@@ -81,7 +81,6 @@ const transporter = nodemailer.createTransport({
 });
 
 // Editorial Board applications use the same SMTP login as the contact form (known to work).
-const editorialTransporter = transporter;
 const EDITORIAL_FROM = process.env.SENDER_EMAIL;
 
 // Set EJS as the view engine
@@ -825,9 +824,9 @@ app.post('/api/editorial-board/apply', (req, res) => {
                 ]
             };
 
-            await editorialTransporter.sendMail(mailOptionsAdmin);
+            await submitTransporter.sendMail(mailOptionsAdmin);
             // The applicant's confirmation must not fail the application if it bounces.
-            await editorialTransporter.sendMail(mailOptionsCandidate).catch((e) => console.error('Editorial confirmation mail failed:', e.message));
+            await submitTransporter.sendMail(mailOptionsCandidate).catch((e) => console.error('Editorial confirmation mail failed:', e.message));
 
             res.json({
                 status: 'success',
