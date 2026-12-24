@@ -83,6 +83,14 @@ const transporter = nodemailer.createTransport({
 // Editorial Board applications use the same SMTP login as the contact form (known to work).
 const EDITORIAL_FROM = process.env.SENDER_EMAIL;
 
+// Escapes text and turns URLs inside it into links that open in a new tab.
+app.locals.linkify = (text) => String(text || '').split(/((?:https?:\/\/|www\.)[^\s<>"']*[^\s<>"'.,;:!?)\]])/i).map((part, i) => {
+    const safe = part.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    if (i % 2 === 0) return safe;
+    const href = /^www\./i.test(part) ? 'https://' + safe : safe;
+    return `<a href="${href}" target="_blank" rel="noopener noreferrer" style="color:#2563eb;word-break:break-all;">${safe}</a>`;
+}).join('');
+
 // Set EJS as the view engine
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
