@@ -80,16 +80,9 @@ const transporter = nodemailer.createTransport({
     }
 });
 
-// Setup dedicated Nodemailer transporter for Editorial Board Applications
-const editorialTransporter = nodemailer.createTransport({
-    host: process.env.EDITORIAL_SMTP_HOST || process.env.SMTP_HOST,
-    port: process.env.EDITORIAL_SMTP_PORT || process.env.SMTP_PORT,
-    secure: (process.env.EDITORIAL_SMTP_PORT || process.env.SMTP_PORT) == 465,
-    auth: {
-        user: process.env.EDITORIAL_SENDER_EMAIL || process.env.SENDER_EMAIL,
-        pass: process.env.EDITORIAL_SENDER_PASSWORD || process.env.SENDER_PASSWORD
-    }
-});
+// Editorial Board applications use the same SMTP login as the contact form (known to work).
+const editorialTransporter = transporter;
+const EDITORIAL_FROM = process.env.SENDER_EMAIL;
 
 // Set EJS as the view engine
 app.set('view engine', 'ejs');
@@ -806,7 +799,7 @@ app.post('/api/editorial-board/apply', (req, res) => {
 
             // 1. CONFIRMATION EMAIL TO APPLICANT
             const mailOptionsCandidate = {
-                from: `"ScriptHive Editorial Team" <${process.env.EDITORIAL_SENDER_EMAIL || process.env.SENDER_EMAIL}>`,
+                from: `"ScriptHive Editorial Team" <${EDITORIAL_FROM}>`,
                 replyTo: 'info@scripthive.org',
                 to: email,
                 subject: `Application Received – Editorial Board | ${pickedJournal}`,
@@ -815,7 +808,7 @@ app.post('/api/editorial-board/apply', (req, res) => {
 
             // 2. ADMIN NOTIFICATION EMAIL TO info@scripthive.org (With physical file attachments from disk)
             const mailOptionsAdmin = {
-                from: `"${name} (Editorial Apply)" <${process.env.EDITORIAL_SENDER_EMAIL || process.env.SENDER_EMAIL}>`,
+                from: `"${name} (Editorial Apply)" <${EDITORIAL_FROM}>`,
                 replyTo: email,
                 to: ADMIN_EMAIL,
                 subject: `New Editorial Board Application – ${name} | ${pickedJournal}`,
@@ -832,8 +825,9 @@ app.post('/api/editorial-board/apply', (req, res) => {
                 ]
             };
 
-            await editorialTransporter.sendMail(mailOptionsCandidate);
             await editorialTransporter.sendMail(mailOptionsAdmin);
+            // The applicant's confirmation must not fail the application if it bounces.
+            await editorialTransporter.sendMail(mailOptionsCandidate).catch((e) => console.error('Editorial confirmation mail failed:', e.message));
 
             res.json({
                 status: 'success',
@@ -844,7 +838,7 @@ app.post('/api/editorial-board/apply', (req, res) => {
 
         } catch (error) {
             console.error('Editorial Board Application Route Error:', error);
-            res.status(500).json({ status: 'error', message: 'Server error occurred while submitting your application.' });
+            res.status(500).json({ status: 'error', message: 'Server error occurred while submitting your application.', code: String(error.code || error.name || 'ERR').slice(0, 30) });
         }
     });
 });

@@ -1669,6 +1669,37 @@
       }
     }
 
+    /* Light theme for the editorial board application form; lock page scroll while it is open */
+    html:has(.glass-modal-container.show), body:has(.glass-modal-container.show) { overflow: hidden !important; }
+    .glass-modal-container { overscroll-behavior: contain; }
+    .glass-backdrop { background-color: rgba(15, 23, 42, 0.55); backdrop-filter: blur(4px); }
+    .glass-modal-content { background: #ffffff; color: #0f172a; border: 1px solid #e2e8f0; box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.35); }
+    .modal-glow-point, #modal-particles-canvas { display: none; }
+    .modal-title-brand { background: none; -webkit-text-fill-color: #1e3a8a; color: #1e3a8a; }
+    .glass-modal-header h3 { background: none; -webkit-text-fill-color: #0f172a; color: #0f172a; }
+    .glass-modal-header p { color: #475569; }
+    .modal-badge { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
+    .btn-glass-close { background: #f1f5f9; border-color: #e2e8f0; color: #475569; }
+    .btn-glass-close:hover { color: #fff; }
+    .eb-form-section-title { color: #1d4ed8; border-bottom-color: #e2e8f0; }
+    .glass-input { background: #f8fafc; border-color: #cbd5e1; color: #0f172a; }
+    .glass-input:focus { background: #fff; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15); }
+    .glass-label, .glass-input-icon { color: #64748b; }
+    .glass-input:focus ~ .glass-label, .glass-input:not(:placeholder-shown) ~ .glass-label { background: #fff; color: #b45309; border-color: #fcd34d; }
+    .glass-dropzone, .photo-upload-box { background: #f8fafc; border-color: #cbd5e1; }
+    .glass-dropzone h5 { color: #0f172a; }
+    .glass-dropzone p { color: #64748b; }
+    .photo-preview-wrapper { background: #e2e8f0; border-color: #cbd5e1; box-shadow: none; }
+    .btn-photo-select { background: #fff; border-color: #cbd5e1; color: #334155; }
+    .glass-form-actions { border-top-color: #e2e8f0; }
+    .modal-trust-badge { color: #475569; background: #f8fafc; border-color: #e2e8f0; }
+    .modal-status-screen { background: rgba(255, 255, 255, 0.98); }
+    .modal-status-screen h3 { color: #0f172a; }
+    .modal-status-screen p { color: #475569; }
+    .modal-ref-box { background: #f8fafc; border-color: #e2e8f0; color: #b45309; }
+    .modal-ref-box span { color: #64748b; }
+    .btn-status-done { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+
     /* Responsive adjustments for Form UI */
     @media (max-width: 768px) {
       .glass-form-grid {
