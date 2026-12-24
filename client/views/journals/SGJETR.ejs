@@ -597,6 +597,12 @@
       color: white;
     }
 
+    .editor-role-title {
+      font-size: 1.2rem;
+      color: var(--text-dark);
+      margin: 24px 0 0;
+    }
+
     .editor-info h4 {
       font-size: 1.2rem;
       color: var(--text-dark);
@@ -1835,11 +1841,16 @@
             <div class="c-box">
               <p>Our journal is guided by an esteemed international editorial board comprised of experts and scholars from leading academic institutions worldwide.</p>
               <% if (typeof editorialBoard !== 'undefined' && editorialBoard.length > 0) { %>
-                <% editorialBoard.forEach(function(m) { %>
+                <% var roleRank = ['Editor-in-Chief','Managing Editor','Associate Editor','Editorial Board Member','Advisory Board Member'];
+                   var groups = {}; editorialBoard.forEach(function(m) { (groups[m.role] = groups[m.role] || []).push(m); });
+                   Object.keys(groups).sort(function(a, b) { var x = roleRank.indexOf(a), y = roleRank.indexOf(b); return (x < 0 ? 99 : x) - (y < 0 ? 99 : y); }).forEach(function(role) { %>
+                <h4 class="editor-role-title"><%= role %></h4>
+                <% groups[role].forEach(function(m) { %>
                 <div class="editor-preview">
                   <div class="editor-img"><% if (m.photoUrl) { %><img src="<%= m.photoUrl %>" alt="<%= m.name %>" style="width:100%;height:100%;object-fit:cover;border-radius:50%;" /><% } else { %><i class="fa-solid fa-user-tie"></i><% } %></div>
-                  <div class="editor-info"><h4><%= m.role %></h4><p><strong><%= m.name %></strong><% if (m.designation) { %><br><%= m.designation %><% } %><br><%= m.institution %><% (m.details || []).forEach(function(d) { %><br><span style="white-space:pre-line"><%= d %></span><% }); %><% if (m.email) { %><br><a href="mailto:<%= m.email %>" style="color:#2563eb;font-size:0.85em;"><%= m.email %></a><% } %></p></div>
+                  <div class="editor-info"><p><strong><%= m.name %></strong><% if (m.designation) { %><br><%= m.designation %><% } %><br><%= m.institution %><% (m.details || []).forEach(function(d) { %><br><span style="white-space:pre-line"><%= d %></span><% }); %><% if (m.email) { %><br><a href="mailto:<%= m.email %>" style="color:#2563eb;font-size:0.85em;"><%= m.email %></a><% } %></p></div>
                 </div>
+                <% }); %>
                 <% }); %>
               <% } else { %>
                 <p style="color:#64748b;font-style:italic;margin-top:16px;">Editorial board members will be announced soon.</p>
