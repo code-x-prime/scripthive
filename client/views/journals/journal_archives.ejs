@@ -354,7 +354,7 @@
           var partLabel = isSpecial ? rawPart : ('Part ' + partBare);
           // Vancouver issue suffix — only non-default parts get a letter, e.g. 1(1b)
           var partSuffix = (!isSpecial && partBare && partBare !== 'A') ? partBare.toLowerCase() : '';
-          var issLabel = 'Vol. ' + iss.vol.number + ', Issue ' + iss.iss.number + (showPart ? ' — ' + partLabel : '') + ' (' + iss.vol.year + ')';
+          var issLabel = 'Vol. ' + iss.vol.number + ', Issue ' + iss.iss.number + (showPart ? ' — ' + partLabel : '') + ' (' + (iss.iss.period ? iss.iss.period.replace(/\s*-\s*/, ' - ') + ' ' : '') + iss.vol.year + ')';
         %>
         <div class="issue-block" data-year="<%= iss.vol.year %>" data-vol="<%= iss.vol.number %>" data-iss="<%= iss.iss.number %>">
           <div class="vol-heading"><%= issLabel %></div>
